@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERC Training Log</title>
+<link rel="icon" href="crest.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday club tool, proud and sporty, clear working parts
+   IDEA the Evesham blade: dark blue loom with a thin white tip, crown gold for PBs
+   PICTURE the live feed and the month's metres, big, as the first thing you see
+   COLOUR club dark blue field, white, crown gold accent, river-light blue support
+   TYPE Barlow Condensed display + Barlow text
+   LAYOUT blue header band with crest + tabs; home = month figure and bars left, feed right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08122a);--ink:light-dark(#0b1a38,#e8eef9);--mut:light-dark(#4a5a78,#9fb0cf);--blue:#0e2a5e;--blue2:light-dark(#1d4a9a,#6f9cf0);--gold:#f2b705;--goldInk:light-dark(#8a6400,#f6c83a);--panel:light-dark(#f2f5fb,#101d3d);--line:light-dark(#d9e0ee,#22325a);--chip:light-dark(#e6ecf8,#1a2a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h2{font-size:30px;margin-bottom:12px}
+h3{font-size:21px;margin-bottom:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-40px;top:0;bottom:0;width:38%;background:linear-gradient(100deg,transparent 0 30%,#fff 30% 33%,transparent 33%);opacity:.08;pointer-events:none}
+.top{display:flex;align-items:center;gap:16px;padding-block:18px 10px}
+.crest{width:62px;height:70px;flex:none;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;padding:4px}
+.crest img{width:100%;height:100%;object-fit:contain}
+.top h1{font-size:clamp(28px,4.4vw,44px)}
+.top p{margin:2px 0 0;color:#c9d6f0;font-size:15px}
+.who{margin-left:auto;text-align:right;font-size:14px;color:#c9d6f0}
+.who b{color:#fff;display:block;font-size:16px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
+nav a{flex:none;color:#d6e0f5;text-decoration:none;font:600 17px "Barlow Condensed",sans-serif;padding:10px 16px 12px;border-radius:10px 10px 0 0}
+nav a:hover{color:#fff;background:#ffffff14}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{padding-block:28px 56px}
+.note{background:var(--chip);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:15px}
+.note.warn{background:light-dark(#fff4cc,#3a2f05)}
+.grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.big{font:700 clamp(52px,8vw,84px)/1 "Barlow Condensed",sans-serif;letter-spacing:-.02em}
+.big small{font-size:.4em;color:var(--mut);margin-left:4px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:12px;margin:14px 0 18px}
+.fig1 b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}
+.fig1 span{font-size:14px;color:var(--mut)}
+.cols{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line);padding-top:22px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.col i{display:block;width:100%;max-width:34px;background:var(--blue2);border-radius:4px 4px 0 0;min-height:2px}
+.col.cur i{background:var(--gold)}
+.col em{position:absolute;top:-2px;font:600 13px Barlow;font-style:normal;color:var(--mut);white-space:nowrap}
+.colx{display:flex;gap:6px}.colx span{flex:1;text-align:center;font-size:13px;color:var(--mut)}
+.feed{display:grid;gap:10px}
+.post{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:700 17px "Barlow Condensed",sans-serif}
+.post .h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:15px}
+.post .h b{font-size:16px}.post .h span{color:var(--mut)}
+.res{font:700 25px/1.15 "Barlow Condensed",sans-serif;margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--chip);border-radius:999px;padding:2px 10px;font-size:14px;white-space:nowrap}
+.pb{background:var(--gold)!important;color:#1a1400;font-weight:600}
+.chips .up{background:light-dark(#dcefe0,#123a22);color:light-dark(#145a2a,#9fe0b4)}
+.chips .dn{background:light-dark(#f6e3df,#3d1a14);color:light-dark(#8a2a17,#f3b0a2)}
+.pbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px;margin-bottom:14px}
+.pbc{background:var(--blue);color:#fff;border-radius:12px;padding:12px 14px;position:relative;overflow:hidden}
+.pbc::after{content:"";position:absolute;right:0;top:0;bottom:0;width:8px;background:#fff}
+.pbc span{font-size:14px;color:#c9d6f0;display:block}
+.pbc b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}
+.pbc em{font-style:normal;font-size:13px;color:#c9d6f0}
+.pbc.none b{color:#8fa3c9}
+.post p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.rm{margin-left:auto;background:none;border:0;color:var(--mut);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:0}
+button,.btn{font:600 16px Barlow,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:8px 16px;cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme=dark] button.pri{background:#2a5cc0;border-color:#2a5cc0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:#2a5cc0;border-color:#2a5cc0}}
+button:disabled{opacity:.5;cursor:default}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+input,select,textarea{font:16px Barlow,sans-serif;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.form .full{grid-column:1/-1}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.seg button{min-height:40px}
+.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.calc{grid-column:1/-1;background:var(--chip);border-radius:10px;padding:10px 14px;font-size:15px;min-height:44px}
+.calc b{font-size:17px}
+.slots{display:grid;gap:10px}
+.thu{display:grid;grid-template-columns:8.5em auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.thu .d b{display:block;font:700 20px "Barlow Condensed",sans-serif}
+.thu .d span{font-size:14px;color:var(--mut)}
+.names{font-size:14px;color:var(--mut)}
+.tog{min-width:120px}
+.tog.on{background:var(--gold);border-color:var(--gold);color:#1a1400}
+.wk{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.wk h3{background:var(--blue);color:#fff;margin:0;padding:10px 14px;font-size:19px}
+.wkd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.day{padding:12px;display:grid;gap:8px}
+.day+.day{border-left:1px solid var(--line)}
+.day>b{font-size:15px}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;gap:8px;width:100%}
+.slot small{display:block;font-weight:400;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .n{font:700 20px "Barlow Condensed";min-width:1.4em;text-align:right}
+.slot.on{background:var(--gold);border-color:var(--gold);color:#1a1400}
+.slot.on small{color:#3d3000}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:8em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.row .bar{height:14px;background:var(--chip);border-radius:7px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--blue2);border-radius:7px}
+.row.me .bar i{background:var(--gold)}
+.row .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Barlow,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.empty{color:var(--mut);padding:18px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+.join{max-width:560px}
+.list .it{display:flex;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+.list .it b{white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--blue);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{flex-wrap:wrap}.who{margin-left:0;text-align:left;width:100%}.crest{width:52px;height:59px}.thu{grid-template-columns:minmax(0,1fr) auto}.thu .names{grid-column:1/-1}.row{grid-template-columns:6.5em minmax(0,1fr) 5em}table{font-size:13px}th,td{padding:6px 4px}}
+.login{max-width:420px;margin:40px auto}
+.who button{min-height:32px;padding:2px 10px;margin-top:4px;background:transparent;color:#fff;border-color:#ffffff55;font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.filters>div{min-width:160px;flex:1}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pick input{width:22px;min-height:22px;height:22px}
+.pick small{color:var(--mut);display:block}
+.crewbar{position:sticky;top:0;z-index:2;background:var(--gold);color:#1a1400;border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.crewbar button{min-height:38px;background:#fff;color:#1a1400;border:0}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;background:var(--chip);margin-left:6px}
+.err{color:light-dark(#a3261a,#ff9c8c);font-size:15px;min-height:1.4em;margin:8px 0 0}
+:root{--low:light-dark(#b3261e,#ff9c8c);--ok:light-dark(#1d7a3a,#9fe0b4)}
+.reg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.reg b{font-weight:600}.reg small{display:block;color:var(--mut);font-size:13px}
+.marks{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.mk{min-height:38px;padding:5px 11px;font-size:14px}
+.mk.on.mkP{background:#2e8b57;border-color:#2e8b57;color:#fff}
+.mk.on.mkL{background:var(--gold);border-color:var(--gold);color:#1a1400}
+.mk.on.mkA{background:#c0392b;border-color:#c0392b;color:#fff}
+.mk.on.mkE{background:var(--blue2);border-color:var(--blue2);color:#fff}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.fcard h3{margin:8px 0 6px}
+.ftop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fprog{margin:10px 0}.fprog b{font:700 28px "Barlow Condensed",sans-serif}
+.fprog .bar{height:12px;background:var(--chip);border-radius:7px;overflow:hidden;margin:6px 0 4px}
+.fprog .bar i{display:block;height:100%;background:var(--gold);border-radius:7px}
+.flast{margin:10px 0 0;font-size:15px;border-left:3px solid var(--gold);padding-left:12px}
+.tl{margin-top:12px;border-top:1px solid var(--line)}
+.tli{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tli p{margin:4px 0 0}
+.fact{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:14px}
+.fact button:not(.rm){min-height:40px;padding:6px 14px;font-size:15px}
+.fact .rm{margin-left:0}
+details.panel summary{cursor:pointer;list-style:none}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary h3::after{content:" +";color:var(--goldInk)}
+details[open].panel summary h3::after{content:""}
+label.chk{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600;cursor:pointer;margin:0}
+label.chk input{width:22px;min-height:22px;height:22px;accent-color:#f2b705}
+.wod{background:var(--blue);color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:22px;position:relative;overflow:hidden}
+.wod::after{content:"";position:absolute;right:0;top:0;bottom:0;width:10px;background:#fff}
+.wodl{font:700 15px "Barlow Condensed",sans-serif;color:var(--gold);letter-spacing:.02em}
+.wodi{padding:6px 0;max-width:70ch}
+.wodi+.wodi{border-top:1px solid #ffffff33;margin-top:8px;padding-top:12px}
+.wod h3{font-size:28px;margin:4px 0}
+.wodd{margin:4px 0 8px;color:#e3eaf8;white-space:pre-wrap}
+.wod .names{color:#c9d6f0}.wod a{color:#fff}
+.wod button{margin-top:10px;background:var(--gold);border-color:var(--gold);color:#1a1400}
+.pdays{display:grid;gap:0}
+.pday{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pday span{display:block;font-weight:600}
+.pday small{display:block;color:var(--mut);font-size:14px;white-space:pre-wrap}
+.pday.now{background:var(--chip);border-radius:10px;padding-inline:10px}
+@media(max-width:600px){.reg{grid-template-columns:minmax(0,1fr)}.marks{justify-content:flex-start}.pday{grid-template-columns:minmax(0,1fr)}}
+main.wrap{padding-top:28px;padding-bottom:56px}
+.who .tag{background:#ffffff26;color:#fff;border-color:#ffffff55}
+.wodi .names{display:block}
+.wod button{display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="crest"><img alt="Evesham Rowing Club crest" src="crest.png" onerror="this.parentNode.remove()"></div>
+      <div>
+        <h1>Evesham Rowing Club</h1>
+        <p>Training &amp; availability log</p>
+      </div>
+      <div class="who" id="who"></div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main class="wrap" id="view"><p>Loading the club log…</p></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+
+const SQUADS=["Senior men","Senior women","Masters men","Masters women","Juniors","Recreational","Coach"];
+const PIECES=[["2k",2000,0],["5k",5000,0],["30r20",0,1800],["10k",10000,0],["1 hour",0,3600],["Steady state",0,0],["500m",500,0],["1k",1000,0],["6k",6000,0],["Intervals",0,0],["Other",0,0]];
+const PB=[["2k","2k",2000,0],["5k","5k",5000,0],["30r20","30r20",0,1800],["10k","10k",10000,0],["60","1 hour",0,3600]];
+const PBN=Object.fromEntries(PB.map(p=>[p[0],p[1]]));
+const TIMED=k=>k==="30r20"||k==="60";
+const KINDS=[["erg","Erg"],["weights","Weights"],["bike","Bike"],["run","Run"],["water","On the water"],["other","Other"]];
+const KIND=Object.fromEntries(KINDS);
+const SLOTS=[["early","Early"],["late","Late morning"],["aft","Afternoon"]];
+const ROLEN={admin:"Admin",coach:"Coach",planner:"Programme writer",rower:"Rower"};
+const S={token:null,me:null,members:{},logs:{},avail:{},plans:{},loaded:false,sq:"",crew:new Set(),slot:"",plMonth:"",plEdit:null,prefill:null,waOn:false,kind:"erg",registers:[],reg:null,focus:{},fWho:null,lfMode:"me",lfSq:"",lfWho:"",bulk:{d:"",sq:"",p:"2k",n:"",v:{}},fOpen:new Set(),fEdit:null,fCat:"Technique",attP:"90",attSq:"",rf:{sq:"",p:"",who:""}};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DAY=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const nice=s=>{const d=pd(s);return DAY[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()]};
+const niceY=s=>nice(s)+" "+s.slice(0,4);
+const rel=s=>{const n=Math.round((pd(today())-pd(s))/864e5);return n===0?"Today":n===1?"Yesterday":n<7?n+" days ago":nice(s)};
+const num=n=>Math.round(n).toLocaleString("en-GB");
+function parseT(s){s=String(s||"").trim();if(!s)return 0;const p=s.split(":").map(Number);if(p.some(isNaN))return 0;return p.reduce((a,b)=>a*60+b,0)}
+function fmtT(t){if(!t)return "–";const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;const ss=s.toFixed(1).padStart(4,"0");return h?h+":"+pad(m)+":"+ss:m+":"+ss}
+const split=e=>e.m&&e.t?e.t/(e.m/500):0;
+const watts=e=>e.m&&e.t?2.8/Math.pow(e.t/e.m,3):0;
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2600)};
+const nameOf=id=>(S.members[id]&&S.members[id].name)||"Former member";
+const initials=n=>n.split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase();
+const itemsOf=id=>(S.logs[id]&&S.logs[id].items)||[];
+const myItems=()=>itemsOf(S.me.id);
+const live=items=>items.filter(e=>!e.past);
+const allErgs=()=>{const out=[];for(const id in S.logs)for(const e of itemsOf(id))if(e.k==="erg"&&!e.past)out.push({...e,who:id});return out};
+const isCoach=()=>S.me&&(S.me.role==="coach"||S.me.role==="admin");
+const isAdmin=()=>S.me&&S.me.role==="admin";
+const sqOpts=sel=>SQUADS.map(s=>"<option"+(sel===s?" selected":"")+">"+s+"</option>").join("");
+
+/* ---------- talking to the server ---------- */
+function getTok(){try{return localStorage.getItem("erc.token")}catch(e){return null}}
+function setTok(t){S.token=t;try{t?localStorage.setItem("erc.token",t):localStorage.removeItem("erc.token")}catch(e){}}
+async function api(action,data){
+  const r=await fetch("/api",{method:"POST",headers:{"content-type":"application/json",...(S.token?{authorization:"Bearer "+S.token}:{})},body:JSON.stringify({action,...(data||{})})});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&S.token&&action!=="login"&&action!=="changePassword"){logout("Please log in again");throw new Error("auth")}
+  if(!r.ok)throw new Error(j.error||"Something went wrong");
+  return j;
+}
+const busy=async(fn)=>{try{return await fn()}catch(e){if(e.message!=="auth")toast(e.message);return null}};
+async function refresh(){const j=await busy(()=>api("state"));if(!j)return;S.me=j.me;S.members=Object.fromEntries(j.members.map(m=>[m.id,m]));S.logs=j.logs||{};S.avail=j.avail||{};S.plans=j.plans||{};S.loaded=true;render()}
+function logout(msg){setTok(null);S.me=null;S.loaded=false;location.hash="";shown="";boot();if(msg)toast(msg)}
+
+/* ---------- PB maths ---------- */
+function pbKey(e){if(e.k!=="erg"||!e.m||!e.t)return null;if(e.p==="30r20")return e.t===1800?"30r20":null;if(e.p==="1 hour")return e.t===3600?"60":null;if(e.p==="Intervals")return null;return {2000:"2k",5000:"5k",10000:"10k"}[e.m]||null}
+const sameKey=e=>{const k=pbKey(e);return k?"pb:"+k:(e.p||"")+"|"+e.m};
+const ratio=(e,ref,k)=>TIMED(k)?e.m/ref.m:ref.t/e.t;
+const better=(a,b,k)=>TIMED(k)?a.m>b.m:a.t<b.t;
+const earlier=(x,e)=>x.d<e.d||(x.d===e.d&&(x.at||0)<(e.at||0));
+function pbs(items){const r={};for(const e of items){const k=pbKey(e);if(k&&(!r[k]||better(e,r[k],k)))r[k]=e}return r}
+function compare(e,items){const k=pbKey(e),out={k};const prior=items.filter(x=>x.k==="erg"&&x.id!==e.id&&earlier(x,e));
+  if(k){const ps=prior.filter(x=>pbKey(x)===k);if(ps.length){const ref=ps.reduce((a,b)=>better(b,a,k)?b:a);out.vsPB=ratio(e,ref,k);out.pb=out.vsPB>1}}
+  /* "same piece": PB pieces match their own kind; otherwise same distance, or failing that the same whole-minute time.
+     Intervals only match intervals. The score compares average split, so it works for both distance and time pieces. */
+  const iv=x=>x.p==="Intervals",pool=prior.filter(x=>!x.past&&x.m&&x.t&&iv(x)===iv(e));
+  let same=k?pool.filter(x=>pbKey(x)===k):pool.filter(x=>!pbKey(x)&&x.m===e.m);
+  if(!k&&!same.length&&e.t%60===0)same=pool.filter(x=>!pbKey(x)&&x.t===e.t);
+  if(same.length){const last=same.reduce((a,b)=>earlier(a,b)?b:a);out.vsLast=split(last)/split(e);out.lastD=last.d}
+  return out}
+const pct=r=>{const v=Math.abs((r-1)*100);return (r>=1?"+":"−")+v.toFixed(v<0.1?2:1)+"%"};
+function cmpChips(c){let h="";if(c.vsPB!=null)h+=c.pb?'<span class="pb">New '+esc(PBN[c.k])+" PB · "+pct(c.vsPB)+"</span>":"<span>"+(c.vsPB*100).toFixed(1)+"% of PB</span>";
+  if(c.vsLast!=null)h+='<span class="'+(c.vsLast>=1?"up":"dn")+'" title="Compared with '+esc(c.lastD?niceY(c.lastD):"last time")+'">'+pct(c.vsLast)+" vs last time</span>";return h}
+const pbText=(e,k)=>e?(TIMED(k)?num(e.m)+" m":fmtT(e.t)):"–";
+const monthKey=s=>s.slice(0,7);
+function monthMetres(items,key){return items.filter(e=>e.k==="erg"&&!e.past&&monthKey(e.d)===key).reduce((a,e)=>a+(e.m||0),0)}
+function last12(){const out=[],d=new Date();for(let i=11;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(x.getFullYear()+"-"+pad(x.getMonth()+1))}return out}
+function weekStart(s){const d=pd(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
+function streak(items){const set=new Set(live(items).map(e=>weekStart(e.d)));let d=pd(weekStart(today()));if(!set.has(ymd(d)))d.setDate(d.getDate()-7);let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-7)}return n}
+const minutes=e=>e.k==="erg"?(e.t||0)/60:(e.dur||0);
+/* ---------- header ---------- */
+const ROUTES={};
+function navLinks(){const l=[["home","Home"],["availability","Availability"],["log","Log a session"],["programme","Programme"],["pbs","PBs"],["stats","Stats"]];
+  if(isCoach())l.push(["crews","Crew planner"]);
+  if(isAdmin())l.push(["admin","Members"]);l.push(["me","My profile"]);return l}
+function header(r){
+  $("nav").innerHTML=S.me?navLinks().map(([k,l])=>'<a href="#'+k+'"'+(k===r?' class="on"':"")+">"+l+"</a>").join(""):"";
+  $("who").innerHTML=S.me?"<b>"+esc(S.me.name)+"</b>"+esc(S.me.squad||"")+(S.me.role!=="rower"&&ROLEN[S.me.role]!==S.me.squad?' <span class="tag" >'+ROLEN[S.me.role]+"</span>":"")+'<br><button id="logout">Log out</button>':"";
+}
+
+/* ---------- views ---------- */
+function vLogin(setup){return '<section class="login panel"><h2>'+(setup?"Set up the club log":"Log in")+'</h2>'+(setup?'<p>No one has an account yet. Create the admin account: that\'s you. You\'ll add rowers and coaches afterwards.</p>':'<p class="names" style="margin-top:0">Your username and password come from the club admin.</p>')+'<form id="'+(setup?"setupF":"loginF")+'" class="form">'+(setup?'<div class="full"><label for="sn">Your name</label><input id="sn" maxlength="40" required></div>':"")+'<div class="full"><label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="none" required></div><div class="full"><label for="lp">Password</label><input id="lp" type="password" autocomplete="'+(setup?"new-password":"current-password")+'" required></div><div class="full"><button class="pri" type="submit">'+(setup?"Create admin account":"Log in")+'</button><p class="err" id="lerr"></p></div></form></section>'}
+
+ROUTES.home=function(){
+  const mine=myItems(),key=today().slice(0,7);
+  const myM=monthMetres(mine,key);let club=0;for(const id in S.logs)club+=monthMetres(itemsOf(id),key);
+  const ms=last12(),vals=ms.map(k=>monthMetres(mine,k)),mx=Math.max(1,...vals);
+  const sess=live(mine).filter(e=>monthKey(e.d)===key).length;
+  const feed=allErgs().sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0)).slice(0,15);
+  return todayCard()+'<div class="grid2"><section class="panel"><h2>'+MON[+key.slice(5)-1]+' so far</h2><div class="big">'+num(myM)+'<small>m</small></div><div class="names">your erg metres this month</div><div class="figs"><div class="fig1"><b>'+num(club)+'</b><span>club metres</span></div><div class="fig1"><b>'+sess+'</b><span>your sessions</span></div><div class="fig1"><b>'+streak(mine)+'</b><span>week streak</span></div></div><h3>Your erg metres, last 12 months</h3><div class="cols">'+ms.map((k,i)=>'<div class="col'+(k===key?" cur":"")+'">'+(k===key||vals[i]===mx&&vals[i]>0?"<em>"+(vals[i]>=1000?Math.round(vals[i]/1000)+"k":vals[i])+"</em>":"")+'<i style="height:'+(vals[i]/mx*100).toFixed(1)+'%"></i></div>').join("")+'</div><div class="colx">'+ms.map(k=>"<span>"+MON[+k.slice(5)-1][0]+"</span>").join("")+'</div><p style="margin:16px 0 0"><a class="btn" href="#log" style="display:inline-flex;align-items:center;text-decoration:none">Log a session</a></p></section><section><h2>Latest erg results</h2>'+(feed.length?'<div class="feed">'+feed.map(post).join("")+"</div>":'<div class="empty">No erg results yet. Be the first: log a piece and it shows here for the whole club.</div>')+"</section></div>"};
+
+function post(e){const nm=nameOf(e.who),cc=compare(e,itemsOf(e.who)),sq=S.members[e.who]&&S.members[e.who].squad;
+  return '<article class="post"><div class="av">'+esc(initials(nm))+'</div><div><div class="h"><b>'+esc(nm)+'</b>'+(sq?"<span>"+esc(sq)+"</span>":"")+"<span>"+esc(rel(e.d))+"</span>"+(isCoach()&&e.who!==S.me.id?'<button class="rm" data-rm="'+esc(e.who)+"|"+esc(e.id)+'">Remove</button>':"")+'</div><div class="res">'+num(e.m)+" m in "+fmtT(e.t)+'</div><div class="chips">'+cmpChips(cc)+(e.by?"<span>added by coach</span>":"")+waChip(e)+(e.p?"<span>"+esc(e.p)+"</span>":"")+"<span>"+fmtT(split(e))+" /500m</span>"+(e.r?"<span>"+esc(e.r)+" s/m</span>":"")+"<span>"+Math.round(watts(e))+" W</span>"+(e.hr?"<span>"+esc(e.hr)+" bpm</span>":"")+"</div>"+(e.n?"<p>"+esc(e.n)+"</p>":"")+"</div></article>"}
+
+const logTarget=()=>isCoach()&&S.lfMode==="one"&&S.lfWho&&S.members[S.lfWho]?S.lfWho:S.me.id;
+const pupils=sq=>Object.values(S.members).filter(m=>(m.role==="rower"||m.role==="planner")&&(!sq||m.squad===sq)).sort((a,b)=>a.name.localeCompare(b.name));
+const SQS=()=>SQUADS.filter(q=>q!=="Coach");
+function logFor(){if(!isCoach())return "";
+  const seg='<div class="seg" style="margin-bottom:14px">'+[["me","Me"],["one","A pupil"],["squad","Whole squad (erg)"]].map(([k,l])=>'<button type="button" data-lfm="'+k+'" class="'+(S.lfMode===k?"on":"")+'">'+l+"</button>").join("")+"</div>";
+  const pick=S.lfMode==="one"?'<div class="form" style="margin-bottom:16px"><div><label for="lfsq">Squad</label><select id="lfsq"><option value="">All squads</option>'+SQS().map(q=>"<option"+(S.lfSq===q?" selected":"")+">"+q+"</option>").join("")+'</select></div><div><label for="lfwho">Pupil</label><select id="lfwho"><option value="">Choose a pupil…</option>'+pupils(S.lfSq).map(m=>'<option value="'+esc(m.id)+'"'+(S.lfWho===m.id?" selected":"")+">"+esc(m.name)+(S.lfSq?"":" · "+esc(m.squad||""))+"</option>").join("")+"</select></div></div>":"";
+  return '<label>Logging for</label>'+seg+pick}
+function bulkHTML(){const B=S.bulk;if(!B.d)B.d=today();const p=PIECES.find(x=>x[0]===B.p)||PIECES[0],fd=p[1]>0,ft=p[2]>0,list=B.sq?pupils(B.sq):[];
+  const cell=(uid,f,ph,w)=>'<td><input data-bu="'+esc(uid)+'" data-bf="'+f+'" placeholder="'+ph+'" value="'+esc((B.v[uid]||{})[f]||"")+'" style="min-width:'+w+'em"></td>';
+  return '<div class="form"><div><label for="bd">Date</label><input id="bd" type="date" value="'+esc(B.d)+'" max="'+today()+'"></div><div><label for="bsq">Squad</label><select id="bsq"><option value="">Choose…</option>'+SQS().map(q=>"<option"+(B.sq===q?" selected":"")+">"+q+"</option>").join("")+'</select></div><div><label for="bp">Piece</label><select id="bp">'+PIECES.map(x=>"<option"+(B.p===x[0]?" selected":"")+">"+x[0]+"</option>").join("")+'</select></div><div class="full"><label for="bn">Note for everyone</label><input id="bn" maxlength="300" placeholder="optional, e.g. Winter 2k test" value="'+esc(B.n)+'"></div></div>'+
+  (list.length?'<div class="scroll" style="margin-top:16px"><table><thead><tr><th>Pupil</th>'+(fd||ft?"":'<th>Distance (m)</th>')+(ft?"<th>Metres</th>":"<th>Time</th>")+'<th>Rate</th><th class="n">Split</th></tr></thead><tbody>'+list.map(m=>"<tr><td>"+esc(m.name)+"</td>"+(fd||ft?"":cell(m.id,"m","7500",6))+(ft?cell(m.id,"m",p[2]===1800?"7900":"15200",6):cell(m.id,"t",fd?(p[1]===2000?"7:05.3":""):"30:00.0",6))+cell(m.id,"r",ft&&p[2]===1800?"20":"",3)+'<td class="n" data-split="'+esc(m.id)+'">'+bulkSplit(m.id)+"</td></tr>").join("")+'</tbody></table></div><p class="names">Leave a row blank to skip that pupil. Rate is optional here.</p><button class="pri" type="button" id="bulkSave">Save all results</button>':'<div class="empty" style="margin-top:16px">'+(B.sq?"No pupils in "+esc(B.sq)+" yet.":"Choose a squad to list its pupils.")+"</div>")}
+function bulkRow(uid){const B=S.bulk,p=PIECES.find(x=>x[0]===B.p)||PIECES[0],v=B.v[uid]||{};let m=p[1]||+v.m||0,t=p[2]||parseT(v.t);if(p[2])m=+v.m||0;return {m,t,r:+v.r||0}}
+function bulkSplit(uid){const e=bulkRow(uid);return e.m&&e.t?fmtT(split(e)):"–"}
+ROUTES.log=function(){
+  if(isCoach()&&S.lfMode==="squad")return '<div class="grid2"><section class="panel"><h2>Log a session</h2>'+logFor()+bulkHTML()+'</section><section><h2>'+(S.bulk.sq?esc(S.bulk.sq)+" latest results":"Latest results")+'</h2><div class="feed">'+(allErgs().filter(e=>!S.bulk.sq||(S.members[e.who]||{}).squad===S.bulk.sq).sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0)).slice(0,10).map(post).join("")||'<div class="empty">No results yet.</div>')+"</div></section></div>";
+  if(isCoach()&&S.lfMode==="one"&&logTarget()===S.me.id)return '<div class="grid2"><section class="panel"><h2>Log a session</h2>'+logFor()+'<div class="empty">Choose a pupil to log a session for them.</div></section><section></section></div>';
+  const kseg='<div class="seg">'+KINDS.map(([k,l])=>'<button type="button" data-kind="'+k+'" class="'+(S.kind===k?"on":"")+'">'+l+"</button>").join("")+"</div>";
+  const erg='<div><label for="fp">Piece</label><select id="fp">'+PIECES.map(p=>"<option>"+p[0]+"</option>").join("")+'</select></div><div><label for="fm">Distance (m)</label><input id="fm" inputmode="numeric" placeholder="2000" value="2000"></div><div><label for="ft">Time</label><input id="ft" placeholder="7:05.3"></div><div><label for="fs">Average split /500m</label><input id="fs" placeholder="1:46.3"></div><div><label for="fr">Average stroke rate (s/m)'+(logTarget()===S.me.id?" *":"")+'</label><input id="fr" inputmode="numeric"'+(logTarget()===S.me.id?" required":"")+' placeholder="24"></div><div><label for="fh">Average HR (bpm)</label><input id="fh" inputmode="numeric" placeholder="optional"></div><div class="full"><label class="chk"><input type="checkbox" id="fwa"> Weight-adjusted</label><div id="fwaw" hidden style="max-width:200px;margin-top:8px"><label for="fw">Body weight (kg)</label><input id="fw" inputmode="decimal" placeholder="e.g. 78.5" value="'+esc((S.members[logTarget()]||{}).wt||"")+'"></div></div><div class="calc" id="calc"></div>';
+  const oth='<div><label for="fdur">Duration (min)</label><input id="fdur" inputmode="numeric" placeholder="45"></div>'+(S.kind==="weights"?"":'<div><label for="fkm">Distance (km)</label><input id="fkm" inputmode="decimal" placeholder="optional"></div>')+'<div><label for="frpe">Effort, 1 to 10</label><input id="frpe" inputmode="numeric" placeholder="6"></div>';
+  const tg=logTarget();return '<div class="grid2"><section class="panel"><h2>Log a session</h2>'+logFor()+kseg+'<form id="logF" class="form"><div><label for="fd">Date</label><input id="fd" type="date" value="'+today()+'" max="'+today()+'"></div>'+(S.kind==="erg"?erg:oth)+'<div class="full"><label for="fn">Notes</label><textarea id="fn" maxlength="300" placeholder="'+(S.kind==="weights"?"e.g. squats 4×6 @ 80kg, RDLs, core":"How did it feel?")+'"></textarea></div><div><button class="pri" type="submit">Save session</button></div></form></section><section><h2>'+(tg===S.me.id?"My recent sessions":esc(nameOf(tg))+"'s recent sessions")+'</h2><div id="mylog"></div></section></div>'};
+function myLogHTML(){const tg=logTarget(),it=live(itemsOf(tg)).sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0)).slice(0,40);
+  if(!it.length)return '<div class="empty">Nothing logged yet.</div>';
+  return '<div class="list">'+it.map(e=>'<div class="it"><b>'+esc(nice(e.d))+"</b><span>"+esc(KIND[e.k]||e.k)+"</span><span>"+(e.k==="erg"?esc(num(e.m)+" m "+fmtT(e.t)+" · "+fmtT(split(e))+"/500m"+(e.r?" · r"+e.r:"")+(e.wt?" · WA "+waText(e):"")):esc((e.dur?e.dur+" min":"")+(e.km?" · "+e.km+" km":"")+(e.rpe?" · effort "+e.rpe:"")))+(e.by?' <span class="tag">coach</span>':"")+'</span>'+(tg===S.me.id?'<button class="rm" data-del="'+esc(e.id)+'">Delete</button>':'<button class="rm" data-rm="'+esc(tg)+"|"+esc(e.id)+'">Delete</button>')+'</div>').join("")+"</div>"}
+
+function pbCards(items){const P=pbs(items);return '<div class="pbgrid">'+PB.map(([k,l])=>{const e=P[k];return '<div class="pbc'+(e?"":" none")+'"><span>'+l+"</span><b>"+(e?pbText(e,k):"No PB yet")+"</b>"+(e?"<em>"+fmtT(split(e))+"/500m · rate "+esc(e.r||"–")+" · "+esc(niceY(e.d))+(e.past?" · past PB":"")+"</em>":"")+"</div>"}).join("")+"</div>"}
+ROUTES.pbs=function(){const items=myItems(),P=pbs(items);
+  const hist=items.filter(e=>pbKey(e)).sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0));
+  const rows=hist.map(e=>{const c=compare(e,items),k=pbKey(e);return "<tr><td>"+esc(PBN[k])+'</td><td class="n">'+esc(niceY(e.d))+'</td><td class="n">'+pbText(e,k)+'</td><td class="n">'+fmtT(split(e))+'</td><td class="n">'+esc(e.r||"–")+'</td><td><div class="chips">'+(e.past?"<span>Past PB</span>":"")+cmpChips(c)+(P[k]===e?'<span class="pb">Current PB</span>':"")+'</div></td><td><button class="rm" data-del="'+esc(e.id)+'">Delete</button></td></tr>'}).join("");
+  return '<h2>Personal bests</h2>'+pbCards(items)+'<div style="display:grid;gap:22px"><section class="panel"><h3>Add a past PB</h3><p class="names" style="margin-top:0">For PBs from before you joined the log. They count towards PBs and % comparisons, not monthly metres or the feed.</p><form id="pastF" class="form"><div><label for="xp">Piece</label><select id="xp">'+PB.map(p=>'<option value="'+p[0]+'">'+p[1]+"</option>").join("")+'</select></div><div><label for="xd">Date achieved *</label><input id="xd" type="date" required max="'+today()+'"></div><div><label for="xv" id="xvl">Time</label><input id="xv" placeholder="7:05.3"></div><div><label for="xr">Stroke rate</label><input id="xr" inputmode="numeric" placeholder="32"></div><div><button class="pri" type="submit">Save past PB</button></div></form></section><section class="panel"><h3>Every PB piece you\'ve done</h3>'+(rows?'<div class="scroll"><table><thead><tr><th>Piece</th><th class="n">Date</th><th class="n">Result</th><th class="n">Split</th><th class="n">Rate</th><th>Against PB and last time</th><th></th></tr></thead><tbody>'+rows+"</tbody></table></div>":'<div class="empty">Log a 2k, 5k, 30r20, 10k or 1 hour piece, or add a past PB, and it shows here.</div>')+"</section></div>"};
+
+ROUTES.stats=function(){
+  const mine=live(myItems()),key=today().slice(0,7),ergs=mine.filter(e=>e.k==="erg");
+  const tot=ergs.reduce((a,e)=>a+(e.m||0),0),yr=ergs.filter(e=>e.d.slice(0,4)===key.slice(0,4)).reduce((a,e)=>a+(e.m||0),0);
+  const rates=ergs.filter(e=>e.r).map(e=>+e.r),avgR=rates.length?rates.reduce((a,b)=>a+b,0)/rates.length:0;
+  const bestW=Math.max(0,...ergs.map(watts));
+  const lb=Object.keys(S.members).map(id=>({id,m:monthMetres(itemsOf(id),key)})).filter(x=>x.m>0).sort((a,b)=>b.m-a.m),lbMax=Math.max(1,...lb.map(x=>x.m));
+  const mix={};for(const e of mine.filter(e=>monthKey(e.d)===key))mix[e.k]=(mix[e.k]||0)+minutes(e);
+  const mixA=Object.entries(mix).sort((a,b)=>b[1]-a[1]),mixMax=Math.max(1,...mixA.map(x=>x[1]));
+  const wd=[0,0,0,0,0,0,0];for(const e of mine)wd[(pd(e.d).getDay()+6)%7]++;const wdMax=Math.max(1,...wd);
+  const bars=(rows,mx,me)=>'<div class="rows">'+rows.map(([k,v,lab,hl])=>'<div class="row'+(hl?" me":"")+'"><span class="k">'+esc(k)+'</span><span class="bar"><i style="width:'+(v/mx*100).toFixed(1)+'%"></i></span><span class="v">'+lab+"</span></div>").join("")+"</div>";
+  return '<div class="figs" style="margin-top:0"><div class="fig1"><b>'+num(yr)+' m</b><span>erg metres in '+key.slice(0,4)+'</span></div><div class="fig1"><b>'+num(tot)+' m</b><span>all time, '+(tot/42195).toFixed(1)+' marathons</span></div><div class="fig1"><b>'+(bestW?Math.round(bestW)+" W":"–")+'</b><span>best average watts</span></div><div class="fig1"><b>'+(avgR?avgR.toFixed(1):"–")+'</b><span>average stroke rate</span></div><div class="fig1"><b>'+streak(mine)+'</b><span>weeks in a row</span></div></div><div class="grid3"><section class="panel"><h3>Split trend, last 120 days</h3><div class="fig"><svg id="trend" role="img" aria-label="Average split per erg session"></svg></div><p class="names" style="margin:6px 0 0">Each dot is a session; higher is faster. The line is your rolling average of 5.</p></section><section class="panel"><h3>Club erg metres, '+MON[+key.slice(5)-1]+'</h3>'+(lb.length?bars(lb.slice(0,15).map(x=>[nameOf(x.id),x.m,x.m>=1000?(x.m/1000).toFixed(1)+"k":x.m,x.id===S.me.id]),lbMax):'<div class="empty">No metres logged this month yet.</div>')+'</section><section class="panel"><h3>Your training mix this month</h3>'+(mixA.length?bars(mixA.map(([k,v])=>[KIND[k]||k,v,Math.round(v)+" min"]),mixMax):'<div class="empty">Log a session to see your mix.</div>')+'</section><section class="panel"><h3>When you train</h3>'+bars(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((l,i)=>[l,wd[i],wd[i]]),wdMax)+"</section></div>"};
+
+function drawTrend(){const s=$("trend");if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const cut=ymd(new Date(Date.now()-120*864e5));const pts=live(myItems()).filter(e=>e.k==="erg"&&e.d>=cut&&split(e)).sort((a,b)=>a.d.localeCompare(b.d));
+  if(pts.length<2){s.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle">Log two or more erg pieces to see a trend</text>';return}
+  const L=46,R=12,T=12,B=26,t0=pd(cut).getTime(),t1=pd(today()).getTime();
+  const sp=pts.map(split),lo=Math.floor(Math.min(...sp)/5)*5,hi=Math.max(lo+5,Math.ceil(Math.max(...sp)/5)*5);
+  const x=d=>L+(pd(d).getTime()-t0)/(t1-t0||1)*(W-L-R),y=v=>T+(v-lo)/(hi-lo)*(H-T-B);
+  let g="";const step=Math.max(5,Math.ceil((hi-lo)/4/5)*5);for(let v=lo;v<=hi;v+=step)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fmtT(v).replace(/\.0$/,"")+"</text>";
+  for(let i=0;i<=4;i++){if(W<520&&i%2)continue;const t=new Date(t0+(t1-t0)*i/4);g+='<text x="'+(L+(W-L-R)*i/4)+'" y="'+(H-6)+'" text-anchor="'+(i===0?"start":i===4?"end":"middle")+'">'+t.getDate()+" "+MON[t.getMonth()]+"</text>"}
+  const avg=pts.map((e,i)=>{const w=pts.slice(Math.max(0,i-4),i+1).map(split);return [x(e.d),y(w.reduce((a,b)=>a+b,0)/w.length)]});
+  g+='<polyline fill="none" stroke="var(--gold)" stroke-width="3" points="'+avg.map(p=>p.join(",")).join(" ")+'"/>';
+  g+=pts.map(e=>'<circle cx="'+x(e.d)+'" cy="'+y(split(e))+'" r="4" fill="var(--blue2)"><title>'+esc(nice(e.d)+": "+fmtT(split(e))+"/500m")+"</title></circle>").join("");
+  s.innerHTML=g}
+const ro=new ResizeObserver(()=>drawTrend());
+
+/* ---------- "Working on": goals for technique, power, lifting and more ---------- */
+const FCATS=["Technique","Power","Strength","Fitness","Mobility","Other"];
+const FUNITS=[["","No number"],["kg","kg"],["W","watts"],["reps","reps"],["m","metres"],["split","split /500m"],["s/m","stroke rate"],["cm","cm"],["other","other"]];
+const FHINT={Technique:["Earlier catch timing","e.g. Coach cue: hands away before the body swings"],Power:["8-stroke max watts","e.g. Measured on the erg, damper 6"],Strength:["Back squat","e.g. Working sets of 4×6, form first"],Fitness:["UT2 steady state at r18","e.g. Stay under 150 bpm"],Mobility:["Touch toes with straight legs","e.g. 10 min hamstring routine after sessions"],Other:["Something I'm working on",""]};
+const fmtV=(v,u)=>v==null?"–":u==="split"?fmtT(v):(Math.round(v*10)/10).toLocaleString("en-GB")+(u&&u!=="other"?" "+(u==="s/m"?"s/m":u):"");
+const parseV=(s,u)=>{s=String(s||"").trim();if(!s)return null;const v=u==="split"?parseT(s):parseFloat(s);return Number.isFinite(v)&&v!==0||s==="0"?v:null};
+const notesOf=c=>[...(c.notes||[])].sort((a,b)=>a.d.localeCompare(b.d)||(a.at||0)-(b.at||0));
+function curVal(c){const n=notesOf(c).filter(x=>x.val!=null);return n.length?n[n.length-1].val:c.start}
+function progress(c){const cur=curVal(c),t=c.target,s=c.start;if(t==null||cur==null)return null;
+  const lower=c.unit==="split"||(s!=null&&t<s);let p;
+  if(s!=null&&s!==t)p=lower?(s-cur)/(s-t):(cur-s)/(t-s);else p=lower?(cur<=t?1:t/cur):(t?cur/t:0);
+  return Math.max(0,Math.min(1,p))}
+const fWho=()=>isCoach()&&S.fWho&&S.members[S.fWho]?S.fWho:S.me.id;
+function fCard(c,owner){const p=progress(c),open=S.fOpen.has(c.id),ns=notesOf(c),last=ns[ns.length-1];
+  const by=id=>id===owner?"":' <span class="tag">'+(S.members[id]&&S.members[id].role!=="rower"?"Coach":"")+"</span>";
+  return '<article class="fcard"><div class="ftop"><span class="tag" style="margin:0">'+esc(c.cat)+'</span><span class="names">'+ns.length+" update"+(ns.length===1?"":"s")+"</span></div><h3>"+esc(c.title)+"</h3>"+(c.why?'<p class="names" style="margin:0 0 10px">'+esc(c.why)+"</p>":"")+
+  (c.target!=null?'<div class="fprog"><div><b>'+fmtV(curVal(c),c.unit)+'</b><span class="names"> → '+fmtV(c.target,c.unit)+(c.start!=null?" (from "+fmtV(c.start,c.unit)+")":"")+'</span></div><div class="bar"><i style="width:'+((p||0)*100).toFixed(0)+'%"></i></div><span class="names">'+(p==null?"Add an update with a number to track progress":Math.round(p*100)+"% of the way")+"</span></div>":"")+
+  (last&&!open?'<p class="flast"><span class="names">'+esc(rel(last.d))+(last.val!=null?" · "+fmtV(last.val,c.unit):"")+"</span>"+(last.text?"<br>"+esc(last.text):"")+by(last.by)+"</p>":"")+
+  (open?'<div class="tl">'+(ns.length?[...ns].reverse().map(n=>'<div class="tli"><span class="names">'+esc(niceY(n.d))+(n.val!=null?" · <b>"+fmtV(n.val,c.unit)+"</b>":"")+" · "+esc(nameOf(n.by))+by(n.by)+'</span>'+(n.text?"<p>"+esc(n.text)+"</p>":"")+((n.by===S.me.id||isCoach())?'<button class="rm" data-fdeln="'+esc(c.id)+"|"+esc(n.id)+'">Delete</button>':"")+"</div>").join(""):'<p class="names">No updates yet.</p>')+'</div><form class="fnoteF form" data-id="'+esc(c.id)+'" style="margin-top:12px"><div><label>Date</label><input name="d" type="date" value="'+today()+'" max="'+today()+'"></div>'+(c.unit?'<div><label>Latest '+esc(c.unit==="split"?"split":c.unit==="s/m"?"rate":c.unit)+'</label><input name="v" placeholder="'+(c.unit==="split"?"1:52.0":"")+'"></div>':"")+'<div class="full"><label>Update</label><textarea name="t" maxlength="500" placeholder="'+(owner===S.me.id?"What did you work on? How did it feel?":"Coach comment")+'"></textarea></div><div><button class="pri" type="submit">Add update</button></div></form>':"")+
+  '<div class="fact"><button type="button" data-fopen="'+esc(c.id)+'">'+(open?"Close":"Updates"+(ns.length?"":" +"))+'</button><button type="button" data-fdone="'+esc(c.id)+'">Achieved</button><button type="button" class="rm" data-fedit="'+esc(c.id)+'">Edit</button><button type="button" class="rm" data-fdel="'+esc(c.id)+'">Delete</button></div></article>'}
+ROUTES.focus=function(){const who=fWho(),doc=S.focus[who]||{items:[]},mine=who===S.me.id;
+  const open=doc.items.filter(c=>c.status!=="done").sort((a,b)=>(b.created||0)-(a.created||0)),done=doc.items.filter(c=>c.status==="done").sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const ed=S.fEdit&&doc.items.find(c=>c.id===S.fEdit),cat=ed?ed.cat:S.fCat,h=FHINT[cat]||FHINT.Other;
+  const people=Object.values(S.members).filter(m=>(m.role==="rower"||m.role==="planner")).sort((a,b)=>(a.squad||"").localeCompare(b.squad||"")||a.name.localeCompare(b.name));
+  const pick=isCoach()?'<div class="filters"><div style="max-width:340px"><label for="fwho">Viewing</label><select id="fwho"><option value="'+esc(S.me.id)+'">My own cards</option>'+people.map(m=>{const n=((S.focus[m.id]||{}).items||[]).filter(c=>c.status!=="done").length;return '<option value="'+esc(m.id)+'"'+(m.id===who?" selected":"")+">"+esc(m.name)+" · "+esc(m.squad||"")+(n?" ("+n+")":"")+"</option>"}).join("")+"</select></div></div>":"";
+  const form='<details class="panel"'+(ed||!open.length?" open":"")+' id="fdet"><summary><h3 style="display:inline">'+(ed?"Edit card":mine?"Add something to work on":"Set a goal for "+esc(nameOf(who)))+'</h3></summary><form id="focusF" class="form" style="margin-top:14px"><div class="full"><label>Type</label><div class="seg" style="margin:0">'+FCATS.map(c=>'<button type="button" data-fcat="'+c+'" class="'+(c===cat?"on":"")+'">'+c+"</button>").join("")+'</div></div><div class="full"><label for="fti">What are you working on?</label><input id="fti" maxlength="80" required placeholder="'+esc(h[0])+'" value="'+esc(ed?ed.title:"")+'"></div><div class="full"><label for="fwhy">Notes or cue</label><input id="fwhy" maxlength="300" placeholder="'+esc(h[1])+'" value="'+esc(ed?ed.why||"":"")+'"></div><div><label for="fun">Track a number?</label><select id="fun">'+FUNITS.map(([v,l])=>'<option value="'+v+'"'+((ed?ed.unit:"")===v?" selected":"")+">"+l+"</option>").join("")+'</select></div><div><label for="fst">Starting point</label><input id="fst" placeholder="optional" value="'+esc(ed&&ed.start!=null?fmtV(ed.start,ed.unit).replace(/ .*$/,""):"")+'"></div><div><label for="ftg">Target</label><input id="ftg" placeholder="optional" value="'+esc(ed&&ed.target!=null?fmtV(ed.target,ed.unit).replace(/ .*$/,""):"")+'"></div><div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="pri" type="submit">'+(ed?"Save changes":"Add card")+"</button>"+(ed?'<button type="button" id="fcancel">Cancel</button>':"")+"</div></form></details>";
+  return '<h2>Working on</h2><p class="names" style="margin-top:-6px">'+(mine?"Your goals for technique, power, lifting and anything else. Only you and your coaches can see these.":"Viewing "+esc(nameOf(who))+"'s cards. Your updates show as from a coach.")+"</p>"+pick+'<div style="display:grid;gap:18px">'+form+(open.length?'<div class="fgrid">'+open.map(c=>fCard(c,who)).join("")+"</div>":'<div class="empty">'+(mine?"Nothing yet. Add your first card above, e.g. a technical fix your coach mentioned or a lift you want to improve.":"No cards yet.")+"</div>")+
+  (done.length?'<section class="panel"><h3>Achieved</h3><div class="list">'+done.map(c=>'<div class="it"><b>'+esc(c.title)+'</b><span class="tag" style="margin:0">'+esc(c.cat)+"</span>"+(c.target!=null?"<span>"+fmtV(curVal(c),c.unit)+"</span>":"")+'<span class="names">'+(c.doneAt?esc(niceY(ymd(new Date(c.doneAt)))):"")+'</span><span style="margin-left:auto;display:flex;gap:12px"><button class="rm" data-freopen="'+esc(c.id)+'">Reopen</button><button class="rm" data-fdel="'+esc(c.id)+'">Delete</button></span></div>').join("")+"</div></section>":"")+"</div>"};
+
+/* ---------- coaches and admin: attendance registers ---------- */
+const SESSIONS=["Water","Erg","Land training","Weights","Race","Other"];
+const MARKS=[["P","Present"],["L","Late"],["A","Absent"],["E","Excused"]];
+const MARKN=Object.fromEntries(MARKS);
+function newReg(){return {id:null,date:today(),session:"Water",note:"",squads:[],marks:{}}}
+const rowers=sqs=>Object.values(S.members).filter(m=>(m.role==="rower"||m.role==="planner")&&(!sqs.length||sqs.includes(m.squad))).sort((a,b)=>(a.squad||"").localeCompare(b.squad||"")||a.name.localeCompare(b.name));
+function regCounts(marks){const c={P:0,L:0,A:0,E:0};for(const k in marks)c[marks[k]]=(c[marks[k]]||0)+1;return c}
+const countText=c=>c.P+" present · "+c.L+" late · "+c.A+" absent · "+c.E+" excused";
+function rosterHTML(){const R=S.reg,list=R.squads.length?rowers(R.squads):[];
+  const extra=Object.keys(R.marks).filter(id=>!list.some(m=>m.id===id)&&S.members[id]).map(id=>S.members[id]);
+  const all=list.concat(extra);
+  if(!all.length)return '<div class="empty">'+(R.squads.length?"No pupils in "+esc(R.squads.join(", "))+" yet.":"Pick one or more squads above.")+"</div>";
+  return '<p class="names" style="margin:0 0 6px">'+countText(regCounts(R.marks))+'</p>'+all.map(m=>'<div class="reg"><span><b>'+esc(m.name)+"</b><small>"+esc(m.squad||"")+'</small></span><div class="marks">'+MARKS.map(([k,l])=>'<button type="button" class="mk mk'+k+(R.marks[m.id]===k?" on":"")+'" data-mark="'+esc(m.id)+"|"+k+'" aria-pressed="'+(R.marks[m.id]===k)+'" title="'+l+'">'+l+"</button>").join("")+"</div></div>").join("")}
+function regList(){const regs=[...S.registers].sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0));
+  if(!regs.length)return '<div class="empty">No registers yet. Take one above and it appears here.</div>';
+  return '<div class="list">'+regs.slice(0,30).map(r=>'<div class="it"><b>'+esc(niceY(r.date))+"</b><span>"+esc(r.session)+(r.squads.length?" · "+esc(r.squads.join(", ")):"")+'</span><span class="names">'+countText(regCounts(r.marks))+(r.note?" · "+esc(r.note):"")+'</span><span style="margin-left:auto;display:flex;gap:12px"><button class="rm" data-editreg="'+esc(r.id)+'">Edit</button><button class="rm" data-delreg="'+esc(r.id)+'">Delete</button></span></div>').join("")+"</div>"}
+function attSummary(){const days=+S.attP||0,sq=S.attSq||"",cut=days?ymd(new Date(Date.now()-days*864e5)):"0000";
+  const regs=S.registers.filter(r=>r.date>=cut);const st={};
+  for(const r of regs)for(const [id,m] of Object.entries(r.marks)){const o=st[id]=st[id]||{n:0,att:0,L:0,A:0,E:0,last:""};o.n++;if(m==="P"||m==="L"){o.att++;if(r.date>o.last)o.last=r.date}if(m!=="P")o[m]++}
+  const ppl=Object.values(S.members).filter(m=>(m.role==="rower"||m.role==="planner")&&(!sq||m.squad===sq)).sort((a,b)=>(a.squad||"").localeCompare(b.squad||"")||a.name.localeCompare(b.name));
+  const rows=ppl.map(m=>{const o=st[m.id]||{n:0,att:0,L:0,A:0,E:0,last:""};const pc=o.n-o.E>0?o.att/(o.n-o.E)*100:null;return "<tr><td>"+esc(m.name)+"</td><td>"+esc(m.squad||"")+'</td><td class="n">'+o.n+'</td><td class="n">'+o.att+'</td><td class="n">'+o.L+'</td><td class="n">'+o.A+'</td><td class="n">'+o.E+'</td><td class="n"'+(pc!=null&&pc<75?' style="color:var(--low)"':"")+">"+(pc==null?"–":Math.round(pc)+"%")+'</td><td class="n">'+(o.last?esc(nice(o.last)):"–")+"</td></tr>"}).join("");
+  return rows?'<div class="scroll"><table><thead><tr><th>Pupil</th><th>Squad</th><th class="n">Marked</th><th class="n">Attended</th><th class="n">Late</th><th class="n">Absent</th><th class="n">Excused</th><th class="n">Attendance</th><th class="n">Last in</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="names">Attendance counts present and late, out of sessions they were marked for, leaving out excused. Below 75% shows in red.</p>':'<div class="empty">No pupils to show.</div>'}
+ROUTES.attendance=function(){if(!S.reg)S.reg=newReg();const R=S.reg;
+  return '<h2>Attendance</h2><div style="display:grid;gap:22px"><section class="panel"><h3>'+(R.id?"Edit register":"Take a register")+'</h3><div class="form"><div><label for="rgd">Date</label><input id="rgd" type="date" value="'+esc(R.date)+'" max="'+today()+'"></div><div><label for="rgs">Session</label><select id="rgs">'+SESSIONS.map(s=>"<option"+(R.session===s?" selected":"")+">"+s+"</option>").join("")+'</select></div><div class="full"><label for="rgn">Note</label><input id="rgn" maxlength="200" placeholder="optional, e.g. UB eight + LG quad" value="'+esc(R.note)+'"></div><div class="full"><label>Squads</label><div class="seg" style="margin:0">'+SQUADS.filter(q=>q!=="Coach").map(q=>'<button type="button" data-rsq="'+q+'" class="'+(R.squads.includes(q)?"on":"")+'">'+q+"</button>").join("")+'</div></div></div><div class="btns" style="display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px"><button type="button" id="allP">Mark all present</button><button type="button" id="clrM">Clear marks</button></div><div id="roster">'+rosterHTML()+'</div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"><button type="button" class="pri" id="saveReg">'+(R.id?"Save changes":"Save register")+"</button>"+(R.id?'<button type="button" id="cancelReg">Cancel edit</button>':"")+'</div></section><section class="panel"><h3>Recent registers</h3>'+regList()+'</section><section class="panel"><h3>Attendance summary</h3><div class="filters"><div><label for="attP">Period</label><select id="attP">'+[["30","Last 30 days"],["90","Last 90 days"],["0","All time"]].map(([v,l])=>'<option value="'+v+'"'+((S.attP||"90")===v?" selected":"")+">"+l+"</option>").join("")+'</select></div><div><label for="attSq">Squad</label><select id="attSq"><option value="">All squads</option>'+SQUADS.filter(q=>q!=="Coach").map(q=>"<option"+(S.attSq===q?" selected":"")+">"+q+"</option>").join("")+'</select></div><div style="align-self:end;flex:0"><button type="button" id="csv">Download CSV</button></div></div>'+attSummary()+"</section></div>"};
+function attCSV(){const rows=[["Date","Session","Squads","Note","Pupil","Squad","Mark"]];
+  for(const r of [...S.registers].sort((a,b)=>a.date.localeCompare(b.date)))for(const [id,m] of Object.entries(r.marks))rows.push([r.date,r.session,r.squads.join(" "),r.note||"",nameOf(id),(S.members[id]||{}).squad||"",MARKN[m]]);
+  const csv=rows.map(r=>r.map(v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="attendance-"+today()+".csv";document.body.appendChild(a);a.click();a.remove()}
+
+/* ---------- coach: all results ---------- */
+ROUTES.results=function(){const f=S.rf;
+  let rows=allErgs().filter(e=>(!f.sq||(S.members[e.who]&&S.members[e.who].squad===f.sq))&&(!f.p||e.p===f.p)&&(!f.who||e.who===f.who)).sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0)).slice(0,300);
+  const people=Object.values(S.members).sort((a,b)=>a.name.localeCompare(b.name));
+  return '<h2>All erg results</h2><div class="filters"><div><label for="rsq">Squad</label><select id="rsq"><option value="">All squads</option>'+SQUADS.map(s=>"<option"+(f.sq===s?" selected":"")+">"+s+"</option>").join("")+'</select></div><div><label for="rp">Piece</label><select id="rp"><option value="">All pieces</option>'+PIECES.map(p=>"<option"+(f.p===p[0]?" selected":"")+">"+p[0]+"</option>").join("")+'</select></div><div><label for="rw">Rower</label><select id="rw"><option value="">Everyone</option>'+people.map(m=>'<option value="'+esc(m.id)+'"'+(f.who===m.id?" selected":"")+">"+esc(m.name)+"</option>").join("")+"</select></div></div>"+
+  (rows.length?'<div class="panel scroll"><table><thead><tr><th>Rower</th><th>Squad</th><th class="n">Date</th><th>Piece</th><th class="n">Distance</th><th class="n">Time</th><th class="n">Split</th><th class="n">Rate</th><th>Against PB / last</th><th></th></tr></thead><tbody>'+rows.map(e=>{const m=S.members[e.who]||{};return "<tr><td>"+esc(m.name)+"</td><td>"+esc(m.squad||"")+'</td><td class="n">'+esc(nice(e.d))+"</td><td>"+esc(e.p||"")+'</td><td class="n">'+num(e.m)+'</td><td class="n">'+fmtT(e.t)+'</td><td class="n">'+fmtT(split(e))+'</td><td class="n">'+esc(e.r||"–")+'</td><td><div class="chips">'+cmpChips(compare(e,itemsOf(e.who)))+'</div></td><td><button class="rm" data-rm="'+esc(e.who)+"|"+esc(e.id)+'">Remove</button></td></tr>'}).join("")+"</tbody></table></div>":'<div class="empty">No results match.</div>')};
+
+/* ---------- admin: members ---------- */
+ROUTES.admin=function(){const people=Object.values(S.members).sort((a,b)=>a.name.localeCompare(b.name));
+  return '<h2>Members</h2><div style="display:grid;gap:22px"><section class="panel"><h3>Add a rower or coach</h3><form id="addU" class="form"><div><label for="au">Username</label><input id="au" autocapitalize="none" required placeholder="e.g. jsmith"></div><div><label for="an">Name</label><input id="an" required maxlength="40" placeholder="Jo Smith"></div><div><label for="ap">Starting password</label><input id="ap" required minlength="6"></div><div><label for="as">Squad</label><select id="as">'+sqOpts()+'</select></div><div><label for="ar">Role</label><select id="ar"><option value="rower">Rower</option><option value="coach">Coach</option><option value="planner">Programme writer</option><option value="admin">Admin</option></select></div><div style="align-self:end"><button class="pri" type="submit">Add member</button></div></form><p class="names">Give them their username and starting password; they can change the password under My profile. Coaches get the crew planner and can log results for rowers; programme writers can publish the erg programme.</p></section><section class="panel scroll"><table><thead><tr><th>Name</th><th>Username</th><th>Squad</th><th>Role</th><th>New password</th><th></th></tr></thead><tbody>'+people.map(m=>'<tr data-u="'+esc(m.id)+'"><td><input data-f="name" aria-label="Name" maxlength="40" value="'+esc(m.name)+'" style="min-width:9em"></td><td>'+esc(m.username)+'</td><td><select data-f="squad" aria-label="Squad">'+sqOpts(m.squad)+'</select></td><td><select data-f="role" aria-label="Role"'+(m.id===S.me.id?" disabled":"")+">"+["rower","coach","planner","admin"].map(r=>'<option value="'+r+'"'+(m.role===r?" selected":"")+">"+ROLEN[r]+"</option>").join("")+'</select></td><td><div style="display:flex;gap:6px"><input data-pw placeholder="Reset to…" style="min-width:8em"><button type="button" data-setpw>Set</button></div></td><td>'+(m.id===S.me.id?"":'<button class="rm" data-deluser>Remove</button>')+"</td></tr>").join("")+"</tbody></table></section></div>"};
+
+ROUTES.me=function(){const m=S.me;
+  return '<div class="grid2"><section class="panel"><h2>My profile</h2><form id="meF" class="form"><div class="full"><label for="mn">Name</label><input id="mn" maxlength="40" value="'+esc(m.name)+'"></div><div><label for="ms">Squad</label><select id="ms">'+sqOpts(m.squad)+'</select></div><div><label for="mw">Weight (kg)</label><input id="mw" inputmode="decimal" placeholder="optional" value="'+esc(m.wt||"")+'"></div><div><button class="pri" type="submit">Save profile</button></div></form><p class="names">Username: '+esc(m.username)+" · "+ROLEN[m.role]+'. Weight is only used for weight-adjusted erg scores and the crew planner.</p></section><section class="panel"><h2>Change password</h2><form id="pwF" class="form"><div class="full"><label for="po">Current password</label><input id="po" type="password" autocomplete="current-password" required></div><div class="full"><label for="pn">New password (8+ characters)</label><input id="pn" type="password" autocomplete="new-password" minlength="8" required></div><div><button class="pri" type="submit">Change password</button></div></form></section></div>'};
+
+/* ---------- roles ---------- */
+const isPlanner=()=>S.me&&["admin","coach","planner"].includes(S.me.role);
+
+/* ---------- weight-adjusted results (Concept2 formula: factor = (lb/270)^0.222) ---------- */
+const waF=e=>e.wt&&e.m&&e.t?Math.pow(e.wt*2.20462/270,0.222):0;
+const timeFixed=e=>{const k=pbKey(e);if(k)return TIMED(k);const p=PIECES.find(x=>x[0]===e.p);return !!(p&&p[2])};
+function waText(e){const f=waF(e);if(!f)return "";return timeFixed(e)?num(e.m/f)+" m":fmtT(e.t*f)}
+const waChip=e=>e.wt?'<span title="Weight-adjusted for '+esc(e.wt)+' kg">WA '+waText(e)+"</span>":"";
+
+/* ---------- availability: ThErgsday + weekend water ---------- */
+function upcoming(dow,n){const out=[],d=pd(today());while(out.length<n){if(d.getDay()===dow)out.push(ymd(d));d.setDate(d.getDate()+1)}return out}
+const sunOf=s=>{const d=pd(s);d.setDate(d.getDate()+1);return ymd(d)};
+function who4(key,sq){const ids=[];for(const id in S.avail){if(!S.members[id])continue;const s=(S.avail[id]&&S.avail[id].s)||{};if(s[key]&&(!sq||S.members[id].squad===sq))ids.push(id)}return ids.sort((a,b)=>nameOf(a).localeCompare(nameOf(b)))}
+function slotName(k){const[d,c]=k.split(":");return nice(d)+" · "+(c==="erg"?"ThErgsday":(SLOTS.find(s=>s[0]===c)||[,""])[1])}
+ROUTES.availability=function(){
+  const mine=(S.avail[S.me.id]&&S.avail[S.me.id].s)||{};
+  const thu=upcoming(4,8),sat=upcoming(6,6);
+  const sqSel='<div style="max-width:260px;margin-bottom:18px"><label for="sqf">Show counts for</label><select id="sqf"><option value="">Whole club</option>'+SQS().map(s=>"<option"+(S.sq===s?" selected":"")+">"+s+"</option>").join("")+"</select></div>";
+  const thuH=thu.map(d=>{const k=d+":erg",ids=who4(k,S.sq),on=!!mine[k];return '<div class="thu"><div class="d"><b>'+nice(d)+"</b><span>"+ids.length+" in</span></div><button class=\"tog"+(on?" on":"")+'" data-k="'+k+'" aria-pressed="'+on+'">'+(on?"I'm in":"Count me in")+'</button><div class="names">'+(ids.length?esc(ids.map(nameOf).join(", ")):"Nobody yet")+"</div></div>"}).join("");
+  const wk=sat.map(s=>{const day=(d,l)=>'<div class="day"><b>'+l+" "+pd(d).getDate()+" "+MON[pd(d).getMonth()]+"</b>"+SLOTS.map(([c,lab])=>{const k=d+":"+c,ids=who4(k,S.sq),on=!!mine[k];return '<button class="slot'+(on?" on":"")+'" data-k="'+k+'" aria-pressed="'+on+'"><span>'+lab+"<small>"+(ids.length?esc(ids.map(nameOf).join(", ")):"Nobody yet")+'</small></span><span class="n">'+ids.length+"</span></button>"}).join("")+"</div>";return '<div class="wk"><h3>Weekend of '+pd(s).getDate()+" "+MON[pd(s).getMonth()]+'</h3><div class="wkd">'+day(s,"Sat")+day(sunOf(s),"Sun")+"</div></div>"}).join("");
+  return sqSel+'<div class="grid2"><section><h2>ThErgsday</h2><p class="names" style="margin-top:-6px">Thursday erg session. Tap to say you\'re coming.</p>'+thuH+'</section><section><h2>Weekend water time</h2><p class="names" style="margin-top:-6px">Tap every slot you can make. Gold means you\'re down.</p><div class="slots">'+wk+"</div></section></div>"};
+
+/* ---------- coaches: crew planner ---------- */
+function allSlots(){const out=[];upcoming(4,8).forEach(d=>out.push(d+":erg"));upcoming(6,6).forEach(s=>{for(const d of [s,sunOf(s)])for(const [c] of SLOTS)out.push(d+":"+c)});return out.sort()}
+ROUTES.crews=function(){
+  const slots=allSlots();if(!slots.includes(S.slot))S.slot=slots[0];
+  const ids=who4(S.slot,"");
+  const bySq={};for(const id of ids){const q=S.members[id].squad||"Other";(bySq[q]=bySq[q]||[]).push(id)}
+  for(const id of [...S.crew])if(!ids.includes(id))S.crew.delete(id);
+  const line=id=>{const P=pbs(itemsOf(id)),w=S.members[id].wt;return '<label class="pick"><input type="checkbox" data-crew="'+esc(id)+'"'+(S.crew.has(id)?" checked":"")+'><span><b>'+esc(nameOf(id))+"</b><small>2k "+pbText(P["2k"],"2k")+" · 5k "+pbText(P["5k"],"5k")+" · 30r20 "+pbText(P["30r20"],"30r20")+(w?" · "+esc(w)+" kg":"")+'</small></span><span class="names">'+(P["2k"]?fmtT(split(P["2k"]))+"/500m":"")+"</span></label>"};
+  return '<h2>Crew planner</h2><div class="filters"><div><label for="slot">Session</label><select id="slot">'+slots.map(k=>'<option value="'+k+'"'+(k===S.slot?" selected":"")+">"+esc(slotName(k))+" ("+who4(k,"").length+")</option>").join("")+"</select></div></div>"+crewBar()+(ids.length?'<div class="grid3">'+Object.keys(bySq).sort().map(q=>'<section class="panel"><h3>'+esc(q)+' <span class="tag">'+bySq[q].length+" available</span></h3>"+bySq[q].map(line).join("")+"</section>").join("")+"</div>":'<div class="empty">Nobody has said they\'re available for this session yet.</div>')};
+function crewBar(){const c=[...S.crew];const tw=c.map(id=>pbs(itemsOf(id))["2k"]).filter(Boolean);const avg=tw.length?tw.reduce((a,e)=>a+split(e),0)/tw.length:0;
+  const ws=c.map(id=>S.members[id]&&S.members[id].wt).filter(Boolean),aw=ws.length?ws.reduce((a,b)=>a+b,0)/ws.length:0;
+  return '<div class="crewbar" id="crewbar"><b>'+c.length+" picked</b>"+(avg?"<span>average 2k PB split "+fmtT(avg)+"/500m</span>":"")+(aw?"<span>average weight "+aw.toFixed(1)+" kg</span>":"")+(c.length?"<span>"+esc(c.map(nameOf).join(", "))+'</span><button type="button" id="copyCrew">Copy crew list</button><button type="button" id="clearCrew">Clear</button>':"<span>Tick rowers to build a crew</span>")+"</div>"}
+
+/* ---------- erg programme: upload a month's plan, show today's workout ---------- */
+function planFor(date){const out=[];for(const uid in S.plans){const m=S.plans[uid]&&S.plans[uid].months&&S.plans[uid].months[date.slice(0,7)];const d=m&&m.days&&m.days[date];if(d)out.push({by:uid,t:d.t,d:d.d})}return out}
+function nextPlanned(){const d=pd(today());for(let i=1;i<=14;i++){d.setDate(d.getDate()+1);const ps=planFor(ymd(d));if(ps.length)return {date:ymd(d),ps}}return null}
+const anyPlans=()=>Object.values(S.plans||{}).some(p=>p&&p.months&&Object.keys(p.months).length);
+function todayCard(){if(!anyPlans())return "";const ps=planFor(today()),nx=nextPlanned();
+  const body=ps.length?ps.map(p=>'<div class="wodi"><h3>'+esc(p.t)+"</h3>"+(p.d?'<p class="wodd">'+esc(p.d)+"</p>":"")+'<span class="names">From '+esc(nameOf(p.by))+'\'s programme</span>'+(/^rest/i.test(p.t)?"":'<button type="button" data-logwod="'+esc(p.t+(p.d?" — "+p.d:""))+'">Log this workout</button>')+"</div>").join(""):'<p class="names" style="margin:4px 0 0">Nothing planned for today.</p>';
+  return '<section class="wod"><span class="wodl">Today\'s workout</span>'+body+(nx?'<p class="names" style="margin:10px 0 0">Next: '+esc(Math.round((pd(nx.date)-pd(today()))/864e5)===1?"Tomorrow":nice(nx.date))+" · "+esc(nx.ps.map(p=>p.t).join(" / "))+' · <a href="#programme">full programme</a></p>':"")+"</section>"}
+const monthName=m=>{const[y,mo]=m.split("-").map(Number);return ["January","February","March","April","May","June","July","August","September","October","November","December"][mo-1]+" "+y};
+const shiftMonth=(m,n)=>{const[y,mo]=m.split("-").map(Number);const d=new Date(y,mo-1+n,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
+ROUTES.programme=function(){if(!S.plMonth)S.plMonth=today().slice(0,7);const m=S.plMonth,[y,mo]=m.split("-").map(Number),n=new Date(y,mo,0).getDate();
+  const rows=[];for(let i=1;i<=n;i++){const d=m+"-"+pad(i),ps=planFor(d);if(ps.length)rows.push('<div class="pday'+(d===today()?" now":"")+'"><b>'+esc(nice(d))+"</b><div>"+ps.map(p=>"<span>"+esc(p.t)+"</span>"+(p.d?'<small>'+esc(p.d)+"</small>":"")+(Object.keys(S.plans).length>1?'<small class="names">'+esc(nameOf(p.by))+"</small>":"")).join("")+"</div></div>")}
+  const ed=S.plEdit;
+  const editor=isPlanner()?'<section class="panel"><h3>'+(ed?"Check the plan, then publish":"Upload a plan")+"</h3>"+(ed?planEditor():'<p class="names" style="margin-top:0">Upload the programme as you already write it (spreadsheet, PDF, Word, photo or screenshot) or paste it in. Claude reads it into days for you to check before anyone sees it.</p><div class="form"><div class="full"><label for="plf">File</label><input id="plf" type="file" accept=".xlsx,.xls,.csv,.pdf,.docx,.txt,image/*"></div><div class="full"><label for="plt">Or paste the plan</label><textarea id="plt" placeholder="e.g. Mon 1 Dec: 3×10 min r20/22/24, 2 min rest…"></textarea></div><div class="full" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="pri" type="button" id="plRead">Read plan with Claude</button><button type="button" id="plEditMine">Edit my '+esc(monthName(m))+' plan by hand</button><span class="names" id="plStatus"></span></div></div>')+"</section>":"";
+  return '<h2>Erg programme</h2><div style="display:grid;gap:18px">'+editor+'<section class="panel"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><button type="button" data-plm="-1" aria-label="Previous month">‹</button><h3 style="margin:0;min-width:9em;text-align:center">'+esc(monthName(m))+'</h3><button type="button" data-plm="1" aria-label="Next month">›</button></div>'+(rows.length?'<div class="pdays">'+rows.join("")+"</div>":'<div class="empty">No programme for '+esc(monthName(m))+" yet."+(isPlanner()?" Upload one above.":"")+"</div>")+"</section></div>"};
+function planEditor(){const ed=S.plEdit;
+  return '<p class="names" style="margin-top:0">'+ed.rows.length+" days found. Fix anything Claude got wrong, then publish. Days with no workout title are left out.</p>"+(ed.warn?'<div class="note">'+esc(ed.warn)+"</div>":"")+'<div class="scroll"><table><thead><tr><th>Date</th><th>Workout</th><th>Details</th><th></th></tr></thead><tbody>'+ed.rows.map((r,i)=>'<tr><td><input type="date" data-pr="'+i+'" data-pf="date" value="'+esc(r.date)+'" style="min-width:9.5em"></td><td><input data-pr="'+i+'" data-pf="t" maxlength="80" value="'+esc(r.t)+'" style="min-width:12em"></td><td><textarea data-pr="'+i+'" data-pf="d" maxlength="500" style="min-width:16em;min-height:44px">'+esc(r.d)+'</textarea></td><td><button type="button" class="rm" data-prdel="'+i+'">Remove</button></td></tr>').join("")+'</tbody></table></div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><button type="button" id="plAdd">Add a day</button><button type="button" class="pri" id="plPublish">Publish</button><button type="button" id="plCancel">Cancel</button></div>'}
+const scripts={};
+const loadScript=src=>scripts[src]=scripts[src]||new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("Couldn't load a file reader"));document.head.appendChild(s)});
+const CDN="https://cdnjs.cloudflare.com/ajax/libs/";
+const b64=ab=>{let s="";const u=new Uint8Array(ab);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+async function fileToInput(f){const name=f.name.toLowerCase();
+  if(f.size>4e6)throw new Error("That file is too big: keep it under 4 MB");
+  const ab=await f.arrayBuffer();
+  if(name.endsWith(".pdf"))return {files:[{type:"application/pdf",data:b64(ab)}],text:""};
+  if(/^image\/(png|jpeg|gif|webp)$/.test(f.type))return {files:[{type:f.type,data:b64(ab)}],text:""};
+  if(f.type.startsWith("image/"))throw new Error("Use a PNG or JPEG photo or screenshot");
+  if(/\.(xlsx|xls|csv)$/.test(name)){await loadScript(CDN+"xlsx/0.18.5/xlsx.full.min.js");const wb=window.XLSX.read(ab,{type:"array",cellDates:true});
+    return {text:wb.SheetNames.map(s=>"Sheet: "+s+"\n"+window.XLSX.utils.sheet_to_csv(wb.Sheets[s],{dateNF:"yyyy-mm-dd"})).join("\n\n")}}
+  if(name.endsWith(".docx")){await loadScript(CDN+"mammoth/1.6.0/mammoth.browser.min.js");return {text:(await window.mammoth.extractRawText({arrayBuffer:ab})).value}}
+  return {text:new TextDecoder().decode(ab)}}
+function parsePlanJSON(txt){const a=txt.indexOf("{"),b=txt.lastIndexOf("}");if(a<0||b<a)throw new Error("Claude didn't return a plan. Try pasting the text instead.");
+  const j=JSON.parse(txt.slice(a,b+1));return (j.days||[]).filter(r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)).map(r=>({date:r.date,t:String(r.title||"").slice(0,80),d:String(r.detail||"").slice(0,500)})).sort((x,y)=>x.date.localeCompare(y.date))}
+async function readPlan(){const st=$("plStatus"),f=$("plf").files[0],pasted=$("plt").value.trim();
+  if(!f&&!pasted){toast("Choose a file or paste the plan");return}
+  const btn=$("plRead");btn.disabled=true;
+  try{st.textContent="Reading the file…";const inp=f?await fileToInput(f):{text:""};const text=((inp.text||"")+"\n"+pasted).trim().slice(0,40000);
+    const m=S.plMonth;
+    const prompt="You convert a rowing club's erg training programme into a day-by-day list.\nThe programme is for "+monthName(m)+" (dates "+m+"-01 to "+m+"-"+pad(new Date(+m.slice(0,4),+m.slice(5),0).getDate())+"). Today is "+today()+".\n"+
+      "Rules:\n- One entry per day that has a session. If a day says rest, include it with title \"Rest\".\n- If the plan gives weeks and weekdays but no dates, put Week 1 in the first week of "+monthName(m)+" that starts on a Monday, unless the plan says otherwise.\n- title: short name, at most 60 characters (e.g. \"3×10 min r20/22/24\", \"UT2 60 min r18\").\n- detail: the full workout text (pieces, rates, rest, split targets, notes), at most 400 characters. Keep the coach's wording.\n- Don't invent sessions that aren't in the plan.\n"+
+      "Reply with JSON only, no other text: {\"days\":[{\"date\":\"YYYY-MM-DD\",\"title\":\"...\",\"detail\":\"...\"}]}\n\nThe programme:\n"+(text||"(see the attached image)");
+    st.textContent="Claude is reading the plan…";
+    const res=await api("parsePlan",{prompt,files:inp.files||[]});
+    const rows=parsePlanJSON(res.text||"");if(!rows.length)throw new Error("No days found. Check the file, or paste the plan as text.");
+    const out=rows.filter(r=>r.date.slice(0,7)!==m).length;
+    S.plEdit={rows,warn:out?out+" of these days fall outside "+monthName(m)+"; they'll be published to their own months.":""};render(true)}
+  catch(e){if(e.message!=="auth")toast(e.message||"Couldn't read that plan");st.textContent=""}
+  finally{if($("plRead"))$("plRead").disabled=false}}
+async function publishPlan(){const rows=S.plEdit.rows.filter(r=>r.date&&r.t.trim());const months={};
+  for(const r of rows)(months[r.date.slice(0,7)]=months[r.date.slice(0,7)]||{})[r.date]={t:r.t.trim(),d:r.d.trim()};
+  if(!Object.keys(months).length){toast("Add at least one day with a workout");return}
+  const j=await busy(()=>api("savePlan",{months}));if(j){S.plans[S.me.id]=j.plans;S.plEdit=null;render(true);toast("Programme published: "+rows.length+" days")}}
+
+
+/* ---------- render ---------- */
+const FORMS=["log","me","pbs","admin","programme"];
+function route(){const r=(location.hash||"#home").slice(1);if(["attendance","results","focus"].includes(r))return "home";if(r==="crews")return isCoach()?r:"home";if(r==="admin")return isAdmin()?r:"home";return ROUTES[r]?r:"home"}
+let shown="";
+function render(force){
+  if(!S.me||!S.loaded)return;
+  const r=route();header(r);const v=$("view");
+  if(!force&&shown===r&&FORMS.includes(r)){if(r==="log"&&$("mylog"))$("mylog").innerHTML=myLogHTML();return}
+  v.innerHTML=ROUTES[r]();shown=r;
+  if(r==="log"&&$("mylog")){$("mylog").innerHTML=myLogHTML();if(S.prefill&&$("fn")){$("fn").value=S.prefill;S.prefill=null}if($("fwa")&&S.waOn){$("fwa").checked=true;$("fwaw").hidden=false}ergCalc()}
+  if(r==="stats"){ro.disconnect();ro.observe($("trend"));drawTrend()}
+}
+addEventListener("hashchange",()=>render(true));
+
+/* ---------- interactions ---------- */
+function ergCalc(){if(!$("fm"))return null;const m=+($("fm").value||0),t=parseT($("ft").value),sp=parseT($("fs").value);let e={m,t,k:"erg",p:$("fp").value,d:$("fd").value||today(),at:Date.now()};
+  if(m&&!t&&sp)e.t=sp*m/500;if(!m&&t&&sp)e.m=Math.round(t/sp*500);
+  const c=$("calc");
+  const tgt=logTarget(),ti=itemsOf(tgt),yr=tgt===S.me.id?"your":esc(nameOf(tgt))+"'s";
+  if(e.m&&e.t){const cc=compare(e,ti);let x="";
+    if(cc.vsPB!=null)x+=" · "+(cc.pb?"<b>New PB, "+pct(cc.vsPB)+"</b>":(cc.vsPB*100).toFixed(1)+"% of "+yr+" PB");
+    if(cc.vsLast!=null)x+=" · "+pct(cc.vsLast)+" vs last time";
+    const w=$("fwa")&&$("fwa").checked?parseFloat($("fw").value):0;if(w>=30&&w<=200){const we={...e,wt:w};x+=" · weight-adjusted <b>"+waText(we)+"</b>"}
+    c.innerHTML="<b>"+num(e.m)+" m in "+fmtT(e.t)+"</b> · "+fmtT(split(e))+" /500m · "+Math.round(watts(e))+" W"+x}
+  else{const k=PB.find(p=>p[1]===e.p),cur=k&&pbs(ti)[k[0]];c.innerHTML=cur?(tgt===S.me.id?"Your ":esc(nameOf(tgt))+"'s ")+esc(k[1])+" PB: <b>"+pbText(cur,k[0])+"</b> ("+fmtT(split(cur))+" /500m, rate "+esc(cur.r||"–")+", "+esc(niceY(cur.d))+")":"Enter any two of distance, time and split. The third is worked out for you."}
+  return e}
+document.addEventListener("input",ev=>{const id=ev.target.id,el=ev.target;if(el.dataset.bu){const v=S.bulk.v[el.dataset.bu]=S.bulk.v[el.dataset.bu]||{};v[el.dataset.bf]=el.value;const c=document.querySelector('[data-split="'+el.dataset.bu+'"]');if(c)c.textContent=bulkSplit(el.dataset.bu);return}if(id==="bn")S.bulk.n=el.value;if(id==="fw")ergCalc();if(el.dataset.pr){const r=S.plEdit&&S.plEdit.rows[+el.dataset.pr];if(r)r[el.dataset.pf]=el.value;return}if(id==="rgn"&&S.reg)S.reg.note=ev.target.value;if(["fm","ft","fs","fd"].includes(id))ergCalc();if(id==="fr"&&$("fp").value==="30r20"&&+ev.target.value>20)toast("30r20 is capped at rate 20")});
+document.addEventListener("change",async ev=>{const t=ev.target;
+  if(t.id==="fp"){const p=PIECES.find(x=>x[0]===t.value);if(p&&p[1]){$("fm").value=p[1];if([1800,3600].includes(parseT($("ft").value)))$("ft").value=""}if(p&&p[2]){$("ft").value=fmtT(p[2]).replace(/\.0$/,"");$("fm").value=""}if(t.value==="30r20"&&!$("fr").value)$("fr").value=20;ergCalc()}
+  if(t.id==="xp"){const tm=TIMED(t.value);$("xvl").textContent=tm?"Metres covered":"Time";$("xv").placeholder=tm?(t.value==="60"?"15200":"7900"):"7:05.3";$("xv").inputMode=tm?"numeric":"text"}
+  if(t.id==="lfsq"){S.lfSq=t.value;if(S.lfWho&&S.lfSq&&(S.members[S.lfWho]||{}).squad!==S.lfSq)S.lfWho="";render(true)}
+  if(t.id==="lfwho"){S.lfWho=t.value;render(true)}
+  if(t.id==="bd")S.bulk.d=t.value;
+  if(t.id==="bsq"){S.bulk.sq=t.value;render(true)}
+  if(t.id==="bp"){S.bulk.p=t.value;render(true)}
+  if(t.id==="sqf"){S.sq=t.value;render(true)}
+  if(t.id==="slot"){S.slot=t.value;S.crew.clear();render(true)}
+  if(t.dataset.crew!=null){t.checked?S.crew.add(t.dataset.crew):S.crew.delete(t.dataset.crew);$("crewbar").outerHTML=crewBar()}
+  if(t.id==="fwa"){S.waOn=t.checked;$("fwaw").hidden=!t.checked;ergCalc()}
+  if(t.id==="fwho"){S.fWho=t.value;S.fEdit=null;S.fOpen.clear();render(true)}
+  if(t.id==="rgd"&&S.reg)S.reg.date=t.value;
+  if(t.id==="rgs"&&S.reg)S.reg.session=t.value;
+  if(t.id==="attP"||t.id==="attSq"){S.attP=$("attP").value;S.attSq=$("attSq").value;render(true)}
+  if(t.id==="rsq"||t.id==="rp"||t.id==="rw"){S.rf={sq:$("rsq").value,p:$("rp").value,who:$("rw").value};render(true)}
+  if(t.dataset.f){const id=t.closest("tr").dataset.u;const j=await busy(()=>api("updateUser",{id,[t.dataset.f]:t.value}));if(j){S.members[id]=j.user;toast("Saved")}else render(true)}
+});
+document.addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b)return;
+  if(b.id==="logout"){logout();return}
+  if(b.dataset.k){b.disabled=true;const j=await busy(()=>api("toggleAvail",{key:b.dataset.k}));if(j)S.avail[S.me.id]={s:j.s};render(true);return}
+  if(b.id==="copyCrew"){try{await navigator.clipboard.writeText(slotName(S.slot)+"\n"+[...S.crew].map(nameOf).join("\n"));toast("Crew list copied")}catch(e){toast("Couldn't copy")}return}
+  if(b.id==="clearCrew"){S.crew.clear();render(true);return}
+  if(b.dataset.logwod){S.prefill=b.dataset.logwod;S.kind="erg";S.lfMode="me";if(location.hash!=="#log")location.hash="#log";else render(true);return}
+  if(b.dataset.plm){S.plMonth=shiftMonth(S.plMonth||today().slice(0,7),+b.dataset.plm);render(true);return}
+  if(b.id==="plRead"){readPlan();return}
+  if(b.id==="plEditMine"){const m=S.plMonth,d=((S.plans[S.me.id]||{}).months||{})[m];S.plEdit={rows:d?Object.entries(d.days).sort().map(([date,v])=>({date,t:v.t,d:v.d||""})):[{date:m+"-01",t:"",d:""}],warn:""};render(true);return}
+  if(b.id==="plAdd"){const rs=S.plEdit.rows,last=rs.length?pd(rs[rs.length-1].date):pd((S.plMonth||today().slice(0,7))+"-01");if(rs.length)last.setDate(last.getDate()+1);rs.push({date:ymd(last),t:"",d:""});render(true);return}
+  if(b.dataset.prdel){S.plEdit.rows.splice(+b.dataset.prdel,1);render(true);return}
+  if(b.id==="plCancel"){S.plEdit=null;render(true);return}
+  if(b.id==="plPublish"){b.disabled=true;await publishPlan();if($("plPublish"))$("plPublish").disabled=false;return}
+  if(b.dataset.kind){S.kind=b.dataset.kind;render(true);return}
+  if(b.dataset.lfm){S.lfMode=b.dataset.lfm;render(true);return}
+  if(b.id==="bulkSave"){const B=S.bulk,p=PIECES.find(x=>x[0]===B.p)||PIECES[0],rows=[];
+    for(const m of pupils(B.sq)){const v=B.v[m.id]||{};if(!v.m&&!v.t)continue;const e=bulkRow(m.id);if(!e.m||!e.t){toast("Check "+m.name+"'s result");return}
+      const entry={d:B.d||today(),p:B.p,m:Math.round(e.m),t:Math.round(e.t*10)/10};if(e.r)entry.r=e.r;if(B.n.trim())entry.n=B.n.trim();rows.push({uid:m.id,entry})}
+    if(!rows.length){toast("Enter at least one result");return}
+    b.disabled=true;const j=await busy(()=>api("addEntries",{rows}));b.disabled=false;
+    if(j){for(const [uid,items] of Object.entries(j.logs))S.logs[uid]={items};const pbN=rows.filter(r=>{const it=S.logs[r.uid].items;const e=[...it].reverse().find(x=>x.d===r.entry.d&&x.m===r.entry.m&&x.t===r.entry.t);return e&&compare(e,it).pb}).length;
+      S.bulk.v={};render(true);toast(j.count+" results saved"+(pbN?", "+pbN+" new PB"+(pbN>1?"s":""):""))}return}
+  const fcall=async(action,data)=>{const j=await busy(()=>api(action,{uid:fWho(),...data}));if(j){S.focus[j.uid]=j.doc;render(true)}return j};
+  if(b.dataset.fcat){S.fCat=b.dataset.fcat;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);const h=FHINT[S.fCat];$("fti").placeholder=h[0];$("fwhy").placeholder=h[1];return}
+  if(b.dataset.fopen){const id=b.dataset.fopen;S.fOpen.has(id)?S.fOpen.delete(id):S.fOpen.add(id);render(true);return}
+  if(b.dataset.fdone){const j=await fcall("focusStatus",{id:b.dataset.fdone,status:"done"});if(j)toast("Nice work: moved to Achieved");return}
+  if(b.dataset.freopen){await fcall("focusStatus",{id:b.dataset.freopen,status:"open"});return}
+  if(b.dataset.fedit){S.fEdit=b.dataset.fedit;render(true);scrollTo(0,0);return}
+  if(b.id==="fcancel"){S.fEdit=null;render(true);return}
+  if(b.dataset.fdel){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to delete";return}const j=await fcall("deleteFocus",{id:b.dataset.fdel});if(j)toast("Card deleted");return}
+  if(b.dataset.fdeln){const[id,nid]=b.dataset.fdeln.split("|");await fcall("deleteFocusNote",{id,nid});return}
+  if(b.dataset.rsq){const q=b.dataset.rsq,R=S.reg;R.squads=R.squads.includes(q)?R.squads.filter(x=>x!==q):[...R.squads,q];b.classList.toggle("on");$("roster").innerHTML=rosterHTML();return}
+  if(b.dataset.mark){const[id,k]=b.dataset.mark.split("|");if(S.reg.marks[id]===k)delete S.reg.marks[id];else S.reg.marks[id]=k;$("roster").innerHTML=rosterHTML();return}
+  if(b.id==="allP"){if(!S.reg.squads.length){toast("Pick a squad first");return}for(const m of rowers(S.reg.squads))S.reg.marks[m.id]="P";$("roster").innerHTML=rosterHTML();return}
+  if(b.id==="clrM"){S.reg.marks={};$("roster").innerHTML=rosterHTML();return}
+  if(b.id==="cancelReg"){S.reg=newReg();render(true);return}
+  if(b.id==="saveReg"){b.disabled=true;const j=await busy(()=>api("saveRegister",{register:S.reg}));b.disabled=false;if(j){S.registers=S.registers.filter(r=>r.id!==j.register.id).concat(j.register);const c=regCounts(j.register.marks);S.reg=newReg();render(true);toast("Register saved: "+c.P+" present, "+c.L+" late")}return}
+  if(b.dataset.editreg){const r=S.registers.find(x=>x.id===b.dataset.editreg);if(r){S.reg={id:r.id,date:r.date,session:r.session,note:r.note||"",squads:[...r.squads],marks:{...r.marks}};render(true);scrollTo(0,0)}return}
+  if(b.dataset.delreg){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to delete";return}const id=b.dataset.delreg;const j=await busy(()=>api("deleteRegister",{id}));if(j){S.registers=S.registers.filter(r=>r.id!==id);if(S.reg&&S.reg.id===id)S.reg=newReg();render(true);toast("Register deleted")}return}
+  if(b.id==="csv"){attCSV();return}
+  if(b.dataset.del){const j=await busy(()=>api("deleteEntry",{id:b.dataset.del}));if(j){S.logs[S.me.id]={items:j.items};render(true);toast("Deleted")}return}
+  if(b.dataset.rm){const[uid,id]=b.dataset.rm.split("|");b.disabled=true;const j=await busy(()=>api("deleteEntry",{uid,id}));if(j){S.logs[uid]={items:j.items};render(true);toast("Removed")}return}
+  if(b.dataset.setpw!=null){const tr=b.closest("tr"),pw=tr.querySelector("[data-pw]").value;if(pw.length<6){toast("At least 6 characters");return}const j=await busy(()=>api("updateUser",{id:tr.dataset.u,password:pw}));if(j){tr.querySelector("[data-pw]").value="";toast("Password reset: tell "+j.user.name)}return}
+  if(b.dataset.deluser!=null){const tr=b.closest("tr"),id=tr.dataset.u;if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to remove "+nameOf(id)+" and all their sessions";return}
+    const j=await busy(()=>api("deleteUser",{id}));if(j){delete S.members[id];delete S.logs[id];delete S.avail[id];render(true);toast("Member removed")}return}
+});
+document.addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.target,btn=f.querySelector("button[type=submit]");
+  const run=async fn=>{if(btn)btn.disabled=true;try{await fn()}finally{if(btn)btn.disabled=false}};
+  if(f.id==="loginF"||f.id==="setupF")return run(async()=>{try{const j=await api(f.id==="setupF"?"setup":"login",{username:$("lu").value,password:$("lp").value,name:f.id==="setupF"?$("sn").value:undefined});setTok(j.token);S.me=j.me;location.hash="#home";await refresh()}catch(e){$("lerr").textContent=e.message}});
+  if(f.id==="focusF")return run(async()=>{const who=fWho(),doc=S.focus[who]||{items:[]},ed=S.fEdit&&doc.items.find(c=>c.id===S.fEdit),u=$("fun").value;
+    const item={id:ed?ed.id:undefined,cat:(document.querySelector("[data-fcat].on")||{dataset:{fcat:S.fCat}}).dataset.fcat,title:$("fti").value,why:$("fwhy").value,unit:u,start:u?parseV($("fst").value,u):null,target:u?parseV($("ftg").value,u):null};
+    const j=await busy(()=>api("saveFocus",{uid:who,item}));if(j){S.focus[j.uid]=j.doc;S.fEdit=null;render(true);toast(ed?"Card updated":"Card added")}});
+  if(f.classList.contains("fnoteF"))return run(async()=>{const who=fWho(),c=(S.focus[who]||{items:[]}).items.find(x=>x.id===f.dataset.id);if(!c)return;
+    const v=f.v?parseV(f.v.value,c.unit):null;if(f.v&&f.v.value.trim()&&v==null){toast(c.unit==="split"?"Enter a split like 1:52.0":"That number doesn't look right");return}
+    const j=await busy(()=>api("addFocusNote",{uid:who,id:c.id,d:f.d.value,val:v,text:f.t.value}));if(j){S.focus[j.uid]=j.doc;render(true);toast("Update added")}});
+  if(f.id==="meF")return run(async()=>{const wv=$("mw").value.trim(),w=parseFloat(wv);if(wv&&!(w>=30&&w<=200)){toast("Enter weight in kg, e.g. 78.5");return}const j=await busy(()=>api("saveProfile",{name:$("mn").value,squad:$("ms").value,wt:wv?w:null}));if(j){S.me=j.me;S.members[j.me.id]=j.me;header(route());toast("Profile saved")}});
+  if(f.id==="pwF")return run(async()=>{const j=await busy(()=>api("changePassword",{old:$("po").value,password:$("pn").value}));if(j){setTok(j.token);f.reset();toast("Password changed")}});
+  if(f.id==="addU")return run(async()=>{const j=await busy(()=>api("createUser",{username:$("au").value,name:$("an").value,password:$("ap").value,squad:$("as").value,role:$("ar").value}));if(j){S.members[j.user.id]=j.user;render(true);toast(j.user.name+" added: username "+j.user.username)}});
+  if(f.id==="logF")return run(async()=>{const e={d:$("fd").value||today(),k:S.kind};
+    if(S.kind==="erg"){const c=ergCalc();if(!c.m||!c.t){toast("Add two of distance, time and split");return}const r=+$("fr").value,h=+$("fh").value;if(!r&&logTarget()===S.me.id){toast("Add your average stroke rate");$("fr").focus();return}Object.assign(e,{m:Math.round(c.m),t:Math.round(c.t*10)/10,p:$("fp").value});if(r)e.r=r;if(h)e.hr=h;
+      if($("fwa").checked){const w=parseFloat($("fw").value);if(!(w>=30&&w<=200)){toast("Enter body weight in kg for a weight-adjusted score");$("fw").focus();return}e.wt=Math.round(w*10)/10;
+        if(logTarget()===S.me.id&&S.me.wt!==e.wt)api("saveProfile",{wt:e.wt}).then(j=>{S.me=j.me;S.members[j.me.id]=j.me}).catch(()=>{})}}
+    else{const d=+$("fdur").value;if(!d){toast("Add a duration");return}e.dur=d;const km=$("fkm")&&+$("fkm").value;if(km)e.km=km;const rp=+$("frpe").value;if(rp)e.rpe=rp}
+    const n=$("fn").value.trim();if(n)e.n=n;
+    const j=await busy(()=>api("addEntry",{uid:logTarget(),entry:e}));if(!j)return;
+    S.logs[j.uid]={items:j.items};const cc=j.entry.k==="erg"?compare(j.entry,j.items):{};
+    render(true);toast(cc.pb?"New PB, "+pct(cc.vsPB)+"! Saved":cc.vsPB!=null?"Saved: "+(cc.vsPB*100).toFixed(1)+"% of PB":"Session saved")});
+  if(f.id==="pastF")return run(async()=>{const k=$("xp").value,p=PB.find(x=>x[0]===k),d=$("xd").value;if(!d){toast("Add the date of this PB");return}
+    const e={d,k:"erg",past:1,p:p[1]};if(TIMED(k)){e.t=p[3];e.m=Math.round(+$("xv").value)}else{e.m=p[2];e.t=parseT($("xv").value)}
+    if(!e.m||!e.t){toast(TIMED(k)?"Add the metres you covered":"Add your time, e.g. 7:05.3");return}const r=+$("xr").value;if(r)e.r=r;
+    const j=await busy(()=>api("addEntry",{entry:e}));if(j){S.logs[S.me.id]={items:j.items};render(true);toast("Past PB saved")}});
+});
+
+/* ---------- start ---------- */
+async function boot(){
+  header("");S.token=getTok();
+  if(S.token){await refresh();if(S.me)return}
+  const st=await busy(()=>api("status"));
+  $("view").innerHTML=vLogin(st&&st.needsSetup);
+}
+setInterval(()=>{if(S.me&&document.visibilityState==="visible"&&!document.activeElement.matches("input,textarea,select"))refresh()},60000);
+boot();
+
+}
+</script>
+</body>
+</html>
