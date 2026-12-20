@@ -142,7 +142,7 @@ export default async (req) => {
   const isAdmin = me.role === "admin", isCoach = isAdmin || me.role === "coach", isPlanner = isCoach || me.role === "planner";
 
   const logKey = (id) => "logs/" + id, focusKey = (id) => "focus/" + id;
-  // "Working on" cards: a pupil edits their own; coaches and admins can edit anyone's.
+  // "Working on" cards: a rower edits their own; coaches and admins can edit anyone's.
   const focusOwner = () => { const uid = body.uid && body.uid !== me.id ? body.uid : me.id; return uid !== me.id && !isCoach ? null : list[uid] ? uid : null; };
   const getFocus = async (uid) => ((await st.get(focusKey(uid), { type: "json" })) || { items: [] });
   const getLogs = async (id) => ((await st.get(logKey(id), { type: "json" })) || { items: [] });
@@ -154,7 +154,7 @@ export default async (req) => {
       return json({ me: pub(me), members: Object.values(list).map(pub), logs, avail, plans });
     }
     case "addEntry": {
-      // Pupils log for themselves; coaches and admins can also log for any pupil.
+      // Rowers log for themselves; coaches and admins can also log for any rower.
       const uid = body.uid && body.uid !== me.id ? body.uid : me.id;
       if (uid !== me.id && !isCoach) return fail("You can only log your own sessions", 403);
       if (!list[uid]) return fail("No such member", 404);
