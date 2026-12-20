@@ -47,7 +47,7 @@ function verify(secret, token) {
   try { const p = JSON.parse(Buffer.from(body, "base64url").toString()); return p.exp > Date.now() ? p : null; } catch { return null; }
 }
 
-const pub = (u) => ({ id: u.id, username: u.username, name: u.name, squad: u.squad, role: u.role, wt: u.wt || null });
+const pub = (u) => ({ id: u.id, username: u.username, name: u.name, squad: u.squad, role: u.role, wt: u.wt || null, wantsCoach: !!u.wantsCoach });
 
 function cleanEntry(e) {
   e = e || {};
@@ -100,6 +100,28 @@ export default async (req) => {
     if (pw.length < 8) return fail("Use a password of at least 8 characters");
     if (!name) return fail("Add your name");
     const u = { id: newId(), username, name, squad: SQUADS.includes(body.squad) ? body.squad : SQUADS[0], role: "admin", created: Date.now() };
+    setPw(u, pw); list[u.id] = u; await saveUsers();
+    return json({ token: sign(secret, u), me: pub(u) });
+  }
+
+  /* ---------- join link: people create their own account ---------- */
+  const getJoin = async () => (await st.get("join", { type: "json" })) || null;
+  if (a === "joinInfo") {
+    const j = await getJoin();
+    return json({ ok: !!(j && j.open && j.code === String(body.code || "")) });
+  }
+  if (a === "join") {
+    const j = await getJoin();
+    if (!j || !j.open || j.code !== String(body.code || "")) return fail("This sign-up link isn't working. Ask the club admin for the current link.", 403);
+    const username = str(body.username, 30).toLowerCase(), name = str(body.name, 40), pw = String(body.password || "");
+    if (!/^[a-z0-9._-]{3,30}$/.test(username)) return fail("Usernames are 3-30 letters, numbers, dots or dashes");
+    if (byName(username)) return fail("That username is taken: try another");
+    if (pw.length < 8) return fail("Use a password of at least 8 characters");
+    if (!name) return fail("Add your name");
+    if (Object.keys(list).length >= 300) return fail("The club log is full: ask the admin");
+    const u = { id: newId(), username, name, squad: SQUADS.includes(body.squad) && body.squad !== "Coach" ? body.squad : SQUADS[0], role: "rower", created: Date.now(), joined: "link" };
+    if (body.coach) { u.wantsCoach = true; u.squad = "Coach"; }
+    const wt = num(body.wt, 30, 200); if (wt) u.wt = Math.round(wt * 10) / 10;
     setPw(u, pw); list[u.id] = u; await saveUsers();
     return json({ token: sign(secret, u), me: pub(u) });
   }
@@ -298,6 +320,15 @@ export default async (req) => {
       setPw(u, pw); list[u.id] = u; await saveUsers();
       return json({ user: pub(u) });
     }
+    case "getJoin": case "setJoin": {
+      if (!isAdmin) return fail("Admins only", 403);
+      let j = await st.get("join", { type: "json" });
+      const fresh = () => crypto.randomBytes(8).toString("base64url").replace(/[^A-Za-z0-9]/g, "").slice(0, 10) || newId().replace(/[^A-Za-z0-9]/g, "");
+      if (!j) j = { code: fresh(), open: true };
+      if (a === "setJoin") { if (body.renew) j.code = fresh(); if (typeof body.open === "boolean") j.open = body.open; }
+      await st.setJSON("join", j);
+      return json({ join: j });
+    }
     case "updateUser": {
       if (!isAdmin) return fail("Admins only", 403);
       const u = list[body.id]; if (!u) return fail("No such member", 404);
@@ -305,8 +336,9 @@ export default async (req) => {
       if (SQUADS.includes(body.squad)) u.squad = body.squad;
       if (ROLES.includes(body.role)) {
         if (u.id === me.id && body.role !== "admin") return fail("You can't remove your own admin role");
-        u.role = body.role;
+        u.role = body.role; delete u.wantsCoach;
       }
+      if (body.dismissCoach) delete u.wantsCoach;
       if (body.password) { if (String(body.password).length < 6) return fail("Passwords need at least 6 characters"); setPw(u, String(body.password)); }
       await saveUsers(); return json({ user: pub(u) });
     }
