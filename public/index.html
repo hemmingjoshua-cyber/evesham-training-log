@@ -168,6 +168,10 @@ details.panel summary{cursor:pointer;list-style:none}
 details.panel summary::-webkit-details-marker{display:none}
 details.panel summary h3::after{content:" +";color:var(--goldInk)}
 details[open].panel summary h3::after{content:""}
+label.btn{display:inline-flex;align-items:center;cursor:pointer;margin:0;font-size:16px}
+label.btn.busy{opacity:.5;pointer-events:none}
+label.pm5b{background:var(--blue);border-color:var(--blue);color:#fff}
+input.auto{background:var(--chip);color:var(--mut);font-style:italic}
 label.chk{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600;cursor:pointer;margin:0}
 label.chk input{width:22px;min-height:22px;height:22px;accent-color:#f2b705}
 .wod{background:var(--blue);color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:22px;position:relative;overflow:hidden}
@@ -189,6 +193,35 @@ main.wrap{padding-top:28px;padding-bottom:56px}
 .who .tag{background:#ffffff26;color:#fff;border-color:#ffffff55}
 .wodi .names{display:block}
 .wod button{display:inline-flex;align-items:center}
+/* force data */
+.nkhead{display:flex;gap:18px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+.nkhead select{min-width:12em}
+.nkarc{width:100%;max-width:520px;display:block;margin:0 auto}
+.nkarc .slip{fill:var(--low);opacity:.75}.nkarc .eff{fill:var(--gold);opacity:.85}.nkarc .wash{fill:var(--blue2);opacity:.8}.nkarc .ref{fill:none;stroke:var(--mut);stroke-dasharray:3 3}
+.nkarc .ref{fill:var(--mut);opacity:.35;stroke:none}
+.nkarc .pin{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 4}.nkarc .peak{stroke:var(--ink);stroke-width:2.5}.nkarc .pinc{fill:var(--ink)}
+.nkkey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:8px}
+.nkkey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.k-slip{background:var(--low)}.k-eff{background:var(--gold)}.k-wash{background:var(--blue2)}.k-ref{background:var(--mut);opacity:.5}.k-an{background:var(--low)}
+.gz{margin:12px 0 4px}.gzh{display:flex;justify-content:space-between;gap:10px;font-size:14px}.gzh em{font-style:normal;color:var(--gold)}
+.gzb{position:relative;height:10px;border-radius:999px;background:var(--line);margin:6px 0 3px}
+.gzb .tick{position:absolute;top:-3px;width:2px;height:16px;background:var(--mut);transform:translateX(-1px)}
+.gzb .mark{position:absolute;top:-5px;width:20px;height:20px;border-radius:50%;background:var(--gold);border:3px solid var(--ink);transform:translateX(-10px)}
+.gzl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.nkfind{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.nkf{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.nkf h4{margin:0;font-size:17px}.nkf p{margin:0;font-size:14px;line-height:1.45}.nkf button{align-self:flex-start;margin-top:auto}
+.nkcurve{height:320px}.nksm{height:150px}.nktr h4{margin:0 0 4px;font-size:14px}
+.nkcurve .grid,.nksm .grid{stroke:var(--line);stroke-width:1}
+.nkcurve .pin{stroke:var(--mut);stroke-dasharray:4 4}.nkcurve .thr{stroke:var(--mut);stroke-dasharray:2 4;opacity:.7}
+.nkcurve .cloud path{fill:none;stroke:var(--mut);stroke-width:1;opacity:.16}
+.nkcurve .anom path{fill:none;stroke:var(--low);stroke-width:1.2;opacity:.45}
+.nkcurve .med{fill:none;stroke:var(--gold);stroke-width:3.5}
+.nksm .antick{stroke:var(--low);stroke-width:1.5}
+.anc{color:var(--low);font-weight:700}
+.list .it.on{background:var(--chip)}
+.nkchk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.nkchk input{width:auto;min-height:0}
 </style>
 </head>
 <body>
@@ -241,8 +274,9 @@ const nameOf=id=>(S.members[id]&&S.members[id].name)||"Former member";
 const initials=n=>n.split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase();
 const itemsOf=id=>(S.logs[id]&&S.logs[id].items)||[];
 const myItems=()=>itemsOf(S.me.id);
-const live=items=>items.filter(e=>!e.past);
-const allErgs=()=>{const out=[];for(const id in S.logs)for(const e of itemsOf(id))if(e.k==="erg"&&!e.past)out.push({...e,who:id});return out};
+const plaus=e=>!(e.k==="erg"&&e.m&&e.t)||e.t/(e.m/500)>=50;
+const live=items=>items.filter(e=>!e.past&&plaus(e));
+const allErgs=()=>{const out=[];for(const id in S.logs)for(const e of itemsOf(id))if(e.k==="erg"&&!e.past&&plaus(e))out.push({...e,who:id});return out};
 const isCoach=()=>S.me&&(S.me.role==="coach"||S.me.role==="admin");
 const isAdmin=()=>S.me&&S.me.role==="admin";
 const sqOpts=sel=>SQUADS.map(s=>"<option"+(sel===s?" selected":"")+">"+s+"</option>").join("");
@@ -258,11 +292,11 @@ async function api(action,data){
   return j;
 }
 const busy=async(fn)=>{try{return await fn()}catch(e){if(e.message!=="auth")toast(e.message);return null}};
-async function refresh(){const j=await busy(()=>api("state"));if(!j)return;S.me=j.me;S.members=Object.fromEntries(j.members.map(m=>[m.id,m]));S.logs=j.logs||{};S.avail=j.avail||{};S.plans=j.plans||{};S.loaded=true;render()}
+async function refresh(){const j=await busy(()=>api("state"));if(!j)return;S.me=j.me;S.members=Object.fromEntries(j.members.map(m=>[m.id,m]));S.logs=j.logs||{};S.avail=j.avail||{};S.plans=j.plans||{};S.focus=j.focus||{};S.loaded=true;render()}
 function logout(msg){setTok(null);S.me=null;S.loaded=false;location.hash="";shown="";boot();if(msg)toast(msg)}
 
 /* ---------- PB maths ---------- */
-function pbKey(e){if(e.k!=="erg"||!e.m||!e.t)return null;if(e.p==="30r20")return e.t===1800?"30r20":null;if(e.p==="1 hour")return e.t===3600?"60":null;if(e.p==="Intervals")return null;return {2000:"2k",5000:"5k",10000:"10k"}[e.m]||null}
+function pbKey(e){if(e.k!=="erg"||!e.m||!e.t||!plaus(e))return null;if(e.p==="30r20")return e.t===1800?"30r20":null;if(e.p==="1 hour")return e.t===3600?"60":null;if(e.p==="Intervals")return null;return {2000:"2k",5000:"5k",10000:"10k"}[e.m]||null}
 const sameKey=e=>{const k=pbKey(e);return k?"pb:"+k:(e.p||"")+"|"+e.m};
 const ratio=(e,ref,k)=>TIMED(k)?e.m/ref.m:ref.t/e.t;
 const better=(a,b,k)=>TIMED(k)?a.m>b.m:a.t<b.t;
@@ -286,10 +320,13 @@ function monthMetres(items,key){return items.filter(e=>e.k==="erg"&&!e.past&&mon
 function last12(){const out=[],d=new Date();for(let i=11;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(x.getFullYear()+"-"+pad(x.getMonth()+1))}return out}
 function weekStart(s){const d=pd(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
 function streak(items){const set=new Set(live(items).map(e=>weekStart(e.d)));let d=pd(weekStart(today()));if(!set.has(ymd(d)))d.setDate(d.getDate()-7);let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-7)}return n}
+/* durations: same h:mm:ss / mm:ss format as erg times; a plain number is read as minutes */
+const parseDur=v=>{v=String(v||"").trim();if(!v)return 0;const m=v.includes(":")?parseT(v)/60:parseFloat(v);return Number.isFinite(m)&&m>0?Math.round(m*10)/10:0};
+const fmtDur=min=>fmtT(Math.round(min*60)).replace(/\.0$/,"");
 const minutes=e=>e.k==="erg"?(e.t||0)/60:(e.dur||0);
 /* ---------- header ---------- */
 const ROUTES={};
-function navLinks(){const l=[["home","Home"],["availability","Availability"],["log","Log a session"],["programme","Programme"],["pbs","PBs"],["stats","Stats"]];
+function navLinks(){const l=[["home","Home"],["availability","Availability"],["log","Log a session"],["programme","Programme"],["pbs","PBs"],["focus","Working on"],["force","Force data"],["stats","Stats"]];
   if(isCoach())l.push(["crews","Crew planner"]);
   if(isAdmin())l.push(["admin","Members"]);l.push(["me","My profile"]);return l}
 function header(r){
@@ -330,12 +367,12 @@ ROUTES.log=function(){
   if(isCoach()&&S.lfMode==="squad")return '<div class="grid2"><section class="panel"><h2>Log a session</h2>'+logFor()+bulkHTML()+'</section><section><h2>'+(S.bulk.sq?esc(S.bulk.sq)+" latest results":"Latest results")+'</h2><div class="feed">'+(allErgs().filter(e=>!S.bulk.sq||(S.members[e.who]||{}).squad===S.bulk.sq).sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0)).slice(0,10).map(post).join("")||'<div class="empty">No results yet.</div>')+"</div></section></div>";
   if(isCoach()&&S.lfMode==="one"&&logTarget()===S.me.id)return '<div class="grid2"><section class="panel"><h2>Log a session</h2>'+logFor()+'<div class="empty">Choose a rower to log a session for them.</div></section><section></section></div>';
   const kseg='<div class="seg">'+KINDS.map(([k,l])=>'<button type="button" data-kind="'+k+'" class="'+(S.kind===k?"on":"")+'">'+l+"</button>").join("")+"</div>";
-  const erg='<div><label for="fp">Piece</label><select id="fp">'+PIECES.map(p=>"<option>"+p[0]+"</option>").join("")+'</select></div><div><label for="fm">Distance (m)</label><input id="fm" inputmode="numeric" placeholder="2000" value="2000"></div><div><label for="ft">Time</label><input id="ft" placeholder="7:05.3"></div><div><label for="fs">Average split /500m</label><input id="fs" placeholder="1:46.3"></div><div><label for="fr">Average stroke rate (s/m)'+(logTarget()===S.me.id?" *":"")+'</label><input id="fr" inputmode="numeric"'+(logTarget()===S.me.id?" required":"")+' placeholder="24"></div><div><label for="fh">Average HR (bpm)</label><input id="fh" inputmode="numeric" placeholder="optional"></div><div class="full"><label class="chk"><input type="checkbox" id="fwa"> Weight-adjusted</label><div id="fwaw" hidden style="max-width:200px;margin-top:8px"><label for="fw">Body weight (kg)</label><input id="fw" inputmode="decimal" placeholder="e.g. 78.5" value="'+esc((S.members[logTarget()]||{}).wt||"")+'"></div></div><div class="calc" id="calc"></div>';
-  const oth='<div><label for="fdur">Duration (min)</label><input id="fdur" inputmode="numeric" placeholder="45"></div>'+(S.kind==="weights"?"":'<div><label for="fkm">Distance (km)</label><input id="fkm" inputmode="decimal" placeholder="optional"></div>')+'<div><label for="frpe">Effort, 1 to 10</label><input id="frpe" inputmode="numeric" placeholder="6"></div>';
+  const erg='<div class="full"><label class="btn pm5b" for="pm5">Read from PM5 photo</label><input id="pm5" type="file" accept="image/*" capture="environment" hidden><p class="names" id="pm5s" style="margin:8px 0 0">Take a photo of the monitor\'s results screen and Claude fills in the numbers for you to check.</p></div><div><label for="fp">Piece</label><select id="fp">'+PIECES.map(p=>"<option>"+p[0]+"</option>").join("")+'</select></div><div><label for="fm">Distance (m)</label><input id="fm" inputmode="numeric" placeholder="2000" value="2000"></div><div><label for="ft">Time</label><input id="ft" placeholder="7:05.3"></div><div><label for="fs">Average split /500m</label><input id="fs" placeholder="1:46.3"></div><div><label for="fr">Average stroke rate (s/m)'+(logTarget()===S.me.id?" *":"")+'</label><input id="fr" inputmode="numeric"'+(logTarget()===S.me.id?" required":"")+' placeholder="24"></div><div><label for="fh">Average HR (bpm)</label><input id="fh" inputmode="numeric" placeholder="optional"></div><div class="full"><label class="chk"><input type="checkbox" id="fwa"> Weight-adjusted</label><div id="fwaw" hidden style="max-width:200px;margin-top:8px"><label for="fw">Body weight (kg)</label><input id="fw" inputmode="decimal" placeholder="e.g. 78.5" value="'+esc((S.members[logTarget()]||{}).wt||"")+'"></div></div><div class="calc" id="calc"></div>';
+  const oth='<div><label for="fdur">Duration</label><input id="fdur" placeholder="45:00 or 1:15:00"></div>'+(S.kind==="weights"?"":'<div><label for="fkm">Distance (km)</label><input id="fkm" inputmode="decimal" placeholder="optional"></div>')+'<div><label for="frpe">Effort, 1 to 10</label><input id="frpe" inputmode="numeric" placeholder="6"></div>';
   const tg=logTarget();return '<div class="grid2"><section class="panel"><h2>Log a session</h2>'+logFor()+kseg+'<form id="logF" class="form"><div><label for="fd">Date</label><input id="fd" type="date" value="'+today()+'" max="'+today()+'"></div>'+(S.kind==="erg"?erg:oth)+'<div class="full"><label for="fn">Notes</label><textarea id="fn" maxlength="300" placeholder="'+(S.kind==="weights"?"e.g. squats 4×6 @ 80kg, RDLs, core":"How did it feel?")+'"></textarea></div><div><button class="pri" type="submit">Save session</button></div></form></section><section><h2>'+(tg===S.me.id?"My recent sessions":esc(nameOf(tg))+"'s recent sessions")+'</h2><div id="mylog"></div></section></div>'};
 function myLogHTML(){const tg=logTarget(),it=live(itemsOf(tg)).sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0)).slice(0,40);
   if(!it.length)return '<div class="empty">Nothing logged yet.</div>';
-  return '<div class="list">'+it.map(e=>'<div class="it"><b>'+esc(nice(e.d))+"</b><span>"+esc(KIND[e.k]||e.k)+"</span><span>"+(e.k==="erg"?esc(num(e.m)+" m "+fmtT(e.t)+" · "+fmtT(split(e))+"/500m"+(e.r?" · r"+e.r:"")+(e.wt?" · WA "+waText(e):"")):esc((e.dur?e.dur+" min":"")+(e.km?" · "+e.km+" km":"")+(e.rpe?" · effort "+e.rpe:"")))+(e.by?' <span class="tag">coach</span>':"")+'</span>'+(tg===S.me.id?'<button class="rm" data-del="'+esc(e.id)+'">Delete</button>':'<button class="rm" data-rm="'+esc(tg)+"|"+esc(e.id)+'">Delete</button>')+'</div>').join("")+"</div>"}
+  return '<div class="list">'+it.map(e=>'<div class="it"><b>'+esc(nice(e.d))+"</b><span>"+esc(KIND[e.k]||e.k)+"</span><span>"+(e.k==="erg"?esc(num(e.m)+" m "+fmtT(e.t)+" · "+fmtT(split(e))+"/500m"+(e.r?" · r"+e.r:"")+(e.wt?" · WA "+waText(e):"")):esc((e.dur?fmtDur(e.dur):"")+(e.km?" · "+e.km+" km":"")+(e.rpe?" · effort "+e.rpe:"")))+(e.by?' <span class="tag">coach</span>':"")+'</span>'+(tg===S.me.id?'<button class="rm" data-del="'+esc(e.id)+'">Delete</button>':'<button class="rm" data-rm="'+esc(tg)+"|"+esc(e.id)+'">Delete</button>')+'</div>').join("")+"</div>"}
 
 function pbCards(items){const P=pbs(items);return '<div class="pbgrid">'+PB.map(([k,l])=>{const e=P[k];return '<div class="pbc'+(e?"":" none")+'"><span>'+l+"</span><b>"+(e?pbText(e,k):"No PB yet")+"</b>"+(e?"<em>"+fmtT(split(e))+"/500m · rate "+esc(e.r||"–")+" · "+esc(niceY(e.d))+(e.past?" · past PB":"")+"</em>":"")+"</div>"}).join("")+"</div>"}
 ROUTES.pbs=function(){const items=myItems(),P=pbs(items);
@@ -346,14 +383,20 @@ ROUTES.pbs=function(){const items=myItems(),P=pbs(items);
 ROUTES.stats=function(){
   const mine=live(myItems()),key=today().slice(0,7),ergs=mine.filter(e=>e.k==="erg");
   const tot=ergs.reduce((a,e)=>a+(e.m||0),0),yr=ergs.filter(e=>e.d.slice(0,4)===key.slice(0,4)).reduce((a,e)=>a+(e.m||0),0);
-  const rates=ergs.filter(e=>e.r).map(e=>+e.r),avgR=rates.length?rates.reduce((a,b)=>a+b,0)/rates.length:0;
-  const bestW=Math.max(0,...ergs.map(watts));
+  const prevKey=(()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.getFullYear()+"-"+pad(d.getMonth()+1)})();
+  const thisM=monthMetres(mine,key),lastM=monthMetres(mine,prevKey),chg=lastM?Math.round((thisM/lastM-1)*100):null;
+  const ago=n=>ymd(new Date(Date.now()-n*864e5)),d28=ago(28),d56=ago(56);
+  const sess4=mine.filter(e=>e.d>=d28).length;
+  const longP=e=>e.k==="erg"&&e.t>=900&&e.p!=="Intervals";
+  const avgSp=list=>{const m=list.reduce((a,e)=>a+e.m,0),t=list.reduce((a,e)=>a+e.t,0);return m?t/(m/500):0};
+  const spNow=avgSp(ergs.filter(e=>longP(e)&&e.d>=d28)),spPrev=avgSp(ergs.filter(e=>longP(e)&&e.d>=d56&&e.d<d28)),spD=spNow&&spPrev?spPrev-spNow:null;
   const lb=Object.keys(S.members).map(id=>({id,m:monthMetres(itemsOf(id),key)})).filter(x=>x.m>0).sort((a,b)=>b.m-a.m),lbMax=Math.max(1,...lb.map(x=>x.m));
   const mix={};for(const e of mine.filter(e=>monthKey(e.d)===key))mix[e.k]=(mix[e.k]||0)+minutes(e);
   const mixA=Object.entries(mix).sort((a,b)=>b[1]-a[1]),mixMax=Math.max(1,...mixA.map(x=>x[1]));
   const wd=[0,0,0,0,0,0,0];for(const e of mine)wd[(pd(e.d).getDay()+6)%7]++;const wdMax=Math.max(1,...wd);
   const bars=(rows,mx,me)=>'<div class="rows">'+rows.map(([k,v,lab,hl])=>'<div class="row'+(hl?" me":"")+'"><span class="k">'+esc(k)+'</span><span class="bar"><i style="width:'+(v/mx*100).toFixed(1)+'%"></i></span><span class="v">'+lab+"</span></div>").join("")+"</div>";
-  return '<div class="figs" style="margin-top:0"><div class="fig1"><b>'+num(yr)+' m</b><span>erg metres in '+key.slice(0,4)+'</span></div><div class="fig1"><b>'+num(tot)+' m</b><span>all time, '+(tot/42195).toFixed(1)+' marathons</span></div><div class="fig1"><b>'+(bestW?Math.round(bestW)+" W":"–")+'</b><span>best average watts</span></div><div class="fig1"><b>'+(avgR?avgR.toFixed(1):"–")+'</b><span>average stroke rate</span></div><div class="fig1"><b>'+streak(mine)+'</b><span>weeks in a row</span></div></div><div class="grid3"><section class="panel"><h3>Split trend, last 120 days</h3><div class="fig"><svg id="trend" role="img" aria-label="Average split per erg session"></svg></div><p class="names" style="margin:6px 0 0">Each dot is a session; higher is faster. The line is your rolling average of 5.</p></section><section class="panel"><h3>Club erg metres, '+MON[+key.slice(5)-1]+'</h3>'+(lb.length?bars(lb.slice(0,15).map(x=>[nameOf(x.id),x.m,x.m>=1000?(x.m/1000).toFixed(1)+"k":x.m,x.id===S.me.id]),lbMax):'<div class="empty">No metres logged this month yet.</div>')+'</section><section class="panel"><h3>Your training mix this month</h3>'+(mixA.length?bars(mixA.map(([k,v])=>[KIND[k]||k,v,Math.round(v)+" min"]),mixMax):'<div class="empty">Log a session to see your mix.</div>')+'</section><section class="panel"><h3>When you train</h3>'+bars(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((l,i)=>[l,wd[i],wd[i]]),wdMax)+"</section></div>"};
+  const MN=k=>MON[+k.slice(5)-1];
+  return '<div class="figs" style="margin-top:0"><div class="fig1"><b>'+num(thisM)+' m</b><span>erg metres in '+MN(key)+(chg==null?"":" · "+(chg>=0?"+":"−")+Math.abs(chg)+"% vs "+MN(prevKey)+" ("+num(lastM)+" m)")+'</span></div><div class="fig1"><b>'+sess4+'</b><span>sessions in the last 4 weeks · about '+(sess4/4).toFixed(1).replace(/\.0$/,"")+' a week</span></div><div class="fig1"><b>'+(spNow?fmtT(spNow):"–")+'</b><span>'+(spNow?"average split on long pieces (15 min+), last 4 weeks"+(spD==null?"":" · "+(Math.abs(spD)<0.05?"same as":Math.abs(spD).toFixed(1)+" s "+(spD>0?"faster than":"slower than"))+" the 4 weeks before"):"log a piece of 15 min or more to see your steady-state split")+'</span></div><div class="fig1"><b>'+streak(mine)+'</b><span>weeks in a row with a session</span></div><div class="fig1"><b>'+num(yr)+' m</b><span>erg metres in '+key.slice(0,4)+'</span></div></div><div class="grid3"><section class="panel"><h3>Split trend, last 120 days</h3><div class="fig"><svg id="trend" role="img" aria-label="Average split per erg session"></svg></div><p class="names" style="margin:6px 0 0">Each dot is a session; higher is faster. The line is your rolling average of 5.</p></section><section class="panel"><h3>Club erg metres, '+MON[+key.slice(5)-1]+'</h3>'+(lb.length?bars(lb.slice(0,15).map(x=>[nameOf(x.id),x.m,x.m>=1000?(x.m/1000).toFixed(1)+"k":x.m,x.id===S.me.id]),lbMax):'<div class="empty">No metres logged this month yet.</div>')+'</section><section class="panel"><h3>Your training mix this month</h3>'+(mixA.length?bars(mixA.map(([k,v])=>[KIND[k]||k,v,Math.round(v)+" min"]),mixMax):'<div class="empty">Log a session to see your mix.</div>')+'</section><section class="panel"><h3>When you train</h3>'+bars(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((l,i)=>[l,wd[i],wd[i]]),wdMax)+"</section></div>"};
 
 function drawTrend(){const s=$("trend");if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
   const cut=ymd(new Date(Date.now()-120*864e5));const pts=live(myItems()).filter(e=>e.k==="erg"&&e.d>=cut&&split(e)).sort((a,b)=>a.d.localeCompare(b.d));
@@ -534,21 +577,226 @@ async function publishPlan(){const rows=S.plEdit.rows.filter(r=>r.date&&r.t.trim
   const j=await busy(()=>api("savePlan",{months}));if(j){S.plans[S.me.id]=j.plans;S.plEdit=null;render(true);toast("Programme published: "+rows.length+" days")}}
 
 
+const NK_ALL_USERS=true;
+/* ---------- Force data: NK SpeedCoach + EmPower Oarlock CSV analysis ----------
+   Everything is worked out in the browser from the per-stroke rows NK exports.
+   The oarlock does not record the full force curve, so the curve drawn here is a
+   simplified shape built from catch, slip, peak force (and its angle), wash and finish. */
+const NKREF={"Men's sweep":{catch:[50.0,52.4,54.8,57.2],slip:[9.0,7.4,5.8,4.3],finish:[30.3,32.0,33.8,35.5],wash:[20.5,17.5,14.6,11.6],len:[82.3,85.1,87.9,90.7],eff:[57.2,61.6,66.0,70.4],force:[244,279,314,349]},
+  "Women's sweep":{catch:[46.2,49.1,52.0,54.9],slip:[9.4,7.9,6.4,4.9],finish:[29.0,31.0,33.0,34.9],wash:[24.0,21.2,18.5,15.8],len:[77.4,80.8,84.2,87.5],eff:[48.8,53.2,57.7,62.2],force:[195,217,239,261]},
+  "Men's sculling":{catch:[61.0,63.6,66.2,68.8],slip:[6.9,5.3,3.8,2.2],finish:[38.9,41.2,43.5,45.8],wash:[18.9,16.2,13.6,10.9],len:[102.3,105.6,108.9,112.2],eff:[81.2,85.6,90.0,94.4],force:[319,366,413,459]},
+  "Women's sculling":{catch:[58.0,61.0,64.0,66.9],slip:[7.7,6.3,4.9,3.5],finish:[38.0,40.5,42.9,45.4],wash:[25.4,22.1,18.8,15.5],len:[98.4,102.2,106.1,110.0],eff:[70.2,75.5,80.8,86.0],force:[242,271,300,329]}};
+const NKLEV=["Novice","Intermediate","National","International"];
+const NKALL=typeof NK_ALL_USERS!=="undefined"&&NK_ALL_USERS;
+const nkCanUpload=()=>NKALL||isCoach();
+const F=S.nk={who:"",list:{},cur:null,sess:null,ref:"Men's sweep",busy:false,draft:null};
+/* --- reading the CSV --- */
+function csvRows(text){const out=[];for(const line of text.split(/\r?\n/)){const r=[];let cur="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(q){if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===","){r.push(cur);cur=""}else cur+=ch}r.push(cur);out.push(r)}return out}
+const nkNum=v=>{v=String(v==null?"":v).trim();if(!v||v==="---")return null;const n=Number(v);return Number.isFinite(n)?n:null};
+const nkTime=v=>{v=String(v||"").trim();if(!v||v==="---")return null;const p=v.split(":").map(Number);return p.some(isNaN)?null:p.reduce((a,b)=>a*60+b,0)};
+function parseNK(text){const rows=csvRows(text);const find=lab=>rows.findIndex(r=>(r[0]||"").trim().startsWith(lab));
+  const i=find("Per-Stroke Data");if(i<0)throw new Error("This doesn't look like an NK SpeedCoach CSV: there's no per-stroke data in it. Export the session from LiNK Logbook as CSV.");
+  let h=i+1;while(h<rows.length&&!(rows[h][0]||"").trim())h++;const hdr=rows[h].map(x=>x.trim());const col=n=>hdr.indexOf(n);
+  const need=["Catch","Slip","Finish","Wash","Force Avg","Force Max"];if(need.some(n=>col(n)<0))throw new Error("This NK file has no oarlock (force) columns, so there's no force data to analyse. Was the EmPower Oarlock paired for this session?");
+  const meta={};for(let k=0;k<Math.min(i,40);k++){const r=rows[k];for(let c=0;c<r.length-1;c++){const key=(r[c]||"").trim();if(key.endsWith(":")&&key.length>2)meta[key.slice(0,-1)]=(r[c+1]||"").trim()}}
+  const cols={d:"Distance (GPS)",t:"Elapsed Time",r:"Stroke Rate",n:"Total Strokes",dps:"Distance/Stroke (GPS)",sp:"Split (GPS)",hr:"Heart Rate",p:"Power",c:"Catch",s:"Slip",f:"Finish",w:"Wash",fa:"Force Avg",wk:"Work",fm:"Force Max",pa:"Max Force Angle"};
+  const S2={};for(const k in cols)S2[k]=[];let lastT=0,lastD=0;
+  for(let k=h+2;k<rows.length;k++){const r=rows[k];if(!r||!(r[0]||"").trim())break;if(!/^\d+$/.test(r[0].trim()))break;
+    for(const k2 in cols){const j=col(cols[k2]);let v=j<0?null:(k2==="t"||k2==="sp"?nkTime(r[j]):nkNum(r[j]));if(k2==="t"){if(v==null)v=lastT;else lastT=v}if(k2==="d"){if(v==null)v=lastD;else lastD=v}S2[k2].push(v)}}
+  if(S2.c.length<10)throw new Error("Only "+S2.c.length+" strokes found in this file: is it the right session?");
+  const side=(meta["Port Starboard"]||"").toLowerCase();
+  const startRaw=meta["Start Time"]||"";const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(startRaw);const date=m?m[3]+"-"+pad(+m[1])+"-"+pad(+m[2]):today();
+  const sumI=find("Session Summary");let total={};if(sumI>=0){let a=sumI+1;while(a<rows.length&&!(rows[a][0]||"").trim())a++;const H=rows[a].map(x=>x.trim()),V=rows[a+2]||[];const g=n=>V[H.indexOf(n)];
+    total={dist:nkNum(g("Total Distance (GPS)")),time:nkTime(g("Total Elapsed Time")),split:nkTime(g("Avg Split (GPS)")),rate:nkNum(g("Avg Stroke Rate")),strokes:nkNum(g("Total Strokes"))}}
+  return {date,start:startRaw,boat:meta["Boat ID"]||"",seat:meta["Seat Number"]||"",side:meta["Port Starboard"]||"",sweep:!/scull|both/.test(side),oar:meta["Oar Length"]||"",inboard:meta["Inboard Length"]||"",total,strokes:S2}}
+/* --- analysis --- */
+const nkMed=a=>{const b=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!b.length)return null;const k=b.length>>1;return b.length%2?b[k]:(b[k-1]+b[k])/2};
+const nkMean=a=>{const b=a.filter(x=>x!=null);return b.length?b.reduce((x,y)=>x+y,0)/b.length:null};
+const nkSD=a=>{const b=a.filter(x=>x!=null),m=nkMean(b);return b.length>1?Math.sqrt(b.reduce((x,y)=>x+(y-m)**2,0)/b.length):0};
+const nkQ=(a,q)=>{const b=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!b.length)return null;const i=(b.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return b[lo]+(b[hi]-b[lo])*(i-lo)};
+function analyseNK(sess){const X=sess.strokes,n=X.c.length,idx=[...Array(n).keys()];
+  const len=idx.map(i=>X.f[i]!=null&&X.c[i]!=null?X.f[i]-X.c[i]:null),eff=idx.map(i=>len[i]!=null&&X.s[i]!=null&&X.w[i]!=null?len[i]-X.s[i]-X.w[i]:null);
+  const medFa=nkMed(X.fa),medP=nkMed(X.p),medR=nkMed(X.r);
+  const tag=Array(n).fill("");
+  idx.forEach(i=>{if(X.s[i]==null||X.w[i]==null||X.fa[i]==null||len[i]==null||len[i]<40||X.fa[i]<0.5*medFa)tag[i]="glitch"});
+  idx.forEach(i=>{if(i>0&&tag[i-1]==="glitch"&&tag[i]===""&&X.p[i]!=null&&X.p[i]>1.6*medP)tag[i]="merged"});
+  idx.forEach(i=>{if(tag[i]==="" &&X.r[i]!=null&&medR&&X.r[i]<medR-5)tag[i]="light"});
+  const W=idx.filter(i=>tag[i]==="");
+  const g=(arr)=>W.map(i=>arr[i]);
+  const stat=(arr)=>({m:nkMean(g(arr)),sd:nkSD(g(arr))});
+  const A={c:stat(X.c.map(v=>v==null?null:-v)),s:stat(X.s),f:stat(X.f),w:stat(X.w),len:stat(len),eff:stat(eff),fa:stat(X.fa),fm:stat(X.fm),pa:stat(X.pa),p:stat(X.p),r:stat(X.r),dps:stat(X.dps)};
+  // anomalies among working strokes (relative to this athlete's own normal)
+  const z=(arr,i,s)=>s.sd?(arr[i]-s.m)/s.sd:0;
+  const an=[];W.forEach(i=>{const why=[];
+    if(X.s[i]>=Math.max(A.s.m+2.2*A.s.sd,A.s.m+4))why.push(["slip","Missed catch: slip "+X.s[i]+"°"]);
+    if(-X.c[i]<=A.c.m-Math.max(2.2*A.c.sd,3))why.push(["catch","Short catch: "+(-X.c[i])+"°"]);
+    if(X.w[i]>=A.w.m+Math.max(2.2*A.w.sd,3))why.push(["wash","Washing out: wash "+X.w[i]+"°"]);
+    if(X.f[i]<=A.f.m-Math.max(2.2*A.f.sd,2.5))why.push(["finish","Short finish: "+X.f[i]+"°"]);
+    if(X.fa[i]<=A.fa.m-2.2*A.fa.sd)why.push(["light","Light stroke: average force "+X.fa[i]+" N"]);
+    if(X.fa[i]>=A.fa.m+2.5*A.fa.sd)why.push(["surge","Big stroke: average force "+X.fa[i]+" N"]);
+    if(X.pa[i]!=null&&X.pa[i]>=A.pa.m+Math.max(2.5*A.pa.sd,5))why.push(["late","Late peak: peak force at "+X.pa[i]+"°"]);
+    if(why.length)an.push({i,why})});
+  const thirds=[0,1,2].map(k=>{const part=W.slice(Math.floor(W.length*k/3),Math.floor(W.length*(k+1)/3));const mm=arr=>nkMean(part.map(i=>arr[i]));
+    return {c:-mm(X.c),s:mm(X.s),f:mm(X.f),w:mm(X.w),len:mm(len),eff:mm(eff),fa:mm(X.fa),p:mm(X.p),r:mm(X.r),dps:mm(X.dps),an:an.filter(a=>part.includes(a.i)).length,n:part.length}});
+  // rate bands (whole stroke rates, grouped so each band has enough strokes)
+  const WR=W.filter(i=>X.r[i]!=null);const rates=[...new Set(WR.map(i=>Math.floor(X.r[i])))].sort((a,b)=>a-b);const bands=[];
+  for(const rr of rates){const part=WR.filter(i=>Math.floor(X.r[i])===rr);if(!part.length)continue;const last=bands[bands.length-1];if(last&&last.n<25){last.hi=rr;last.ids.push(...part);last.n+=part.length}else bands.push({lo:rr,hi:rr,ids:part,n:part.length})}
+  if(bands.length>1&&bands[bands.length-1].n<25){const b=bands.pop(),p=bands[bands.length-1];p.hi=b.hi;p.ids.push(...b.ids);p.n+=b.n}
+  bands.forEach(b=>{const mm=arr=>nkMean(b.ids.map(i=>arr[i]));Object.assign(b,{c:-mm(X.c),s:mm(X.s),f:mm(X.f),w:mm(X.w),eff:mm(eff),fa:mm(X.fa),p:mm(X.p),dps:mm(X.dps)})});
+  return {X,len,eff,tag,W,A,an,thirds,bands,glitch:idx.filter(i=>tag[i]==="glitch"||tag[i]==="merged"),light:idx.filter(i=>tag[i]==="light")}}
+function nkLevel(ref,key,val){const r=(NKREF[ref]||{})[key];if(!r||val==null)return null;const up=r[3]>r[0];const pos=up?(val-r[0])/(r[3]-r[0]):(r[0]-val)/(r[0]-r[3]);
+  let lab;if(pos<-0.15)lab="below Novice";else if(pos<0.1)lab="around Novice";else if(pos<0.4)lab="Novice–Intermediate";else if(pos<0.6)lab="around Intermediate";else if(pos<0.9)lab="Intermediate–National";else if(pos<1.1)lab="around National";else if(pos<1.4)lab="National–International";else if(pos<1.65)lab="around International";else lab="beyond International";
+  return {pos,lab,r,up}}
+function nkFindings(R,ref){const A=R.A,out=[],lv=k=>nkLevel(ref,k,{catch:A.c.m,slip:A.s.m,finish:A.f.m,wash:A.w.m,len:A.len.m,eff:A.eff.m,force:A.fa.m}[k]);
+  const r1=v=>Math.round(v*10)/10;const sweep=/sweep/.test(ref),thr=sweep?200:100;
+  const L={catch:lv("catch"),slip:lv("slip"),finish:lv("finish"),wash:lv("wash"),eff:lv("eff"),force:lv("force")};
+  const weak=k=>L[k]&&L[k].pos<0.5,strong=k=>L[k]&&L[k].pos>=0.9;
+  if(weak("finish"))out.push({cat:"Technique",pri:3,title:"Lengthen the finish",text:"Your finish averages "+r1(A.f.m)+"°, "+L.finish.lab+" for "+ref.toLowerCase()+" (NK typical: Novice "+L.finish.r[0]+"°, National "+L.finish.r[2]+"°). A short finish limits the work you can do on each stroke. Try drawing the handle through to the body with the legs flat and the core braced, before tapping down."});
+  if(weak("wash"))out.push({cat:"Technique",pri:3,title:"Hold the blade on to the finish",text:"Wash averages "+r1(A.w.m)+"° ("+L.wash.lab+"): that's how far the blade travels at the end after force drops below "+thr+" N. Keep the pressure on as the handle comes in, so the blade is still working until it's tapped out."});
+  if(weak("slip"))out.push({cat:"Technique",pri:3,title:"Lock on at the catch",text:"Slip averages "+r1(A.s.m)+"° ("+L.slip.lab+"): the blade travels that far before reaching "+thr+" N. Place the blade fully before driving: quick hands into the water, legs only once it's covered."});
+  if(weak("catch"))out.push({cat:"Technique",pri:2,title:"More length at the catch",text:"Catch angle averages "+r1(A.c.m)+"° ("+L.catch.lab+"). Check the footstretcher position, then reach with a long outside arm and a sharp but unhurried last part of the recovery."});
+  if(weak("force"))out.push({cat:"Strength",pri:1,title:"Build force on the blade",text:"Average force is "+Math.round(A.fa.m)+" N ("+L.force.lab+"). Leg strength and a firm connection through the drive both help; this is worth tracking alongside weights sessions."});
+  // losing the back end (or front end) at higher rates
+  const B=R.bands;if(B.length>=2){const main=B.reduce((a,b)=>b.n>a.n?b:a),top=B[B.length-1];if(top!==main&&top.lo>main.lo){
+    const df=top.f-main.f,dw=top.w-main.w,dc=top.c-main.c,ds=top.s-main.s,rate=top.lo===top.hi?"r"+top.lo:"r"+top.lo+"–"+top.hi;
+    if(df<=-0.8||dw>=1.2)out.push({cat:"Technique",pri:3,title:"Keep the back end at higher rates",text:"At "+rate+" "+[df<=-0.8?"your finish is "+r1(-df)+"° shorter":"",dw>=1.2?"wash is "+r1(dw)+"° higher":""].filter(Boolean).join(" and ")+" than at your main rate (r"+main.lo+(main.hi!==main.lo?"–"+main.hi:"")+"). As the rate goes up, keep the same draw to the body rather than cutting the finish short to get back up the slide."});
+    if(dc<=-1.2||ds>=1.2)out.push({cat:"Technique",pri:2,title:"Keep the front end at higher rates",text:"At "+rate+" "+[dc<=-1.2?"the catch is "+r1(-dc)+"° shorter":"",ds>=1.2?"slip is "+r1(ds)+"° higher":""].filter(Boolean).join(" and ")+" than at your main rate. Speed up the hands away rather than rushing the slide into frontstops."})}}
+  // through the piece
+  const T=R.thirds;if(T[0].n>20&&T[2].n>20){const dl=T[2].len-T[0].len,dfa=(T[2].fa-T[0].fa)/T[0].fa*100,dw=T[2].w-T[0].w,ds=T[2].s-T[0].s;
+    if(dl<=-1.5||dfa<=-4||dw>=1.5||ds>=1.5){const bits=[];if(dl<=-1.5)bits.push("length drops "+r1(-dl)+"°");if(dfa<=-4)bits.push("average force drops "+Math.round(-dfa)+"%");if(dw>=1.5)bits.push("wash rises "+r1(dw)+"°");if(ds>=1.5)bits.push("slip rises "+r1(ds)+"°");
+      out.push({cat:"Fitness",pri:2,title:"Hold the stroke as you tire",text:"From the first third of the piece to the last, "+bits.join(", ")+". That points to fatigue changing the stroke. Pick one cue for the back half (for example: full finish) and hold it as the piece gets hard."})}}
+  // consistency
+  const cv=A.fa.sd/A.fa.m*100;if(A.c.sd>2||cv>11||A.s.sd>2.5)out.push({cat:"Technique",pri:1,title:"More consistent strokes",text:"Stroke to stroke, catch varies by about ±"+r1(A.c.sd)+"°, slip by ±"+r1(A.s.sd)+"° and force by ±"+Math.round(cv)+"%. Rhythm and the same catch position every stroke make crew boats easier to move."});
+  if(A.pa.m!=null&&A.pa.m>-5)out.push({cat:"Power",pri:2,title:"Get to peak force earlier",text:"Peak force comes at "+r1(A.pa.m)+"° on average, close to or past the pin. Connecting the legs straight off the catch moves the peak earlier in the drive."});
+  const strengths=["catch","slip","finish","wash","eff"].filter(strong).map(k=>({catch:"catch length",slip:"lock-on at the catch",finish:"finish length",wash:"holding the finish",eff:"effective length"}[k]));
+  return {items:out.sort((a,b)=>b.pri-a.pri),strengths}}
+/* --- drawing --- */
+const nkFmt=(v,d=1)=>v==null?"–":(Math.round(v*10**d)/10**d).toFixed(d);
+function nkArc(R,ref){/* top-down view of the oar sweep from the pin: catch to finish, slip and wash wedges, peak force */
+  const A=R.A,rr=NKREF[ref],cx=200,cy=40,rad=150,pt=(ang,r)=>{const a=(90+ang)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  const wedge=(a0,a1,r0,r1,cls)=>{const p=[pt(a0,r0),pt(a0,r1),pt(a1,r1),pt(a1,r0)];return '<path class="'+cls+'" d="M'+p[0]+" L"+p[1]+" A"+r1+" "+r1+" 0 0 1 "+p[2]+" L"+p[3]+" A"+r0+" "+r0+" 0 0 0 "+p[0]+'Z"/>'};
+  const c=-A.c.m,s=A.s.m,f=A.f.m,w=A.w.m,pa=A.pa.m;
+  const refLv=rr?2:null;
+  let g='<svg viewBox="0 0 400 232" class="nkarc" role="img" aria-label="Oar arc: catch '+nkFmt(A.c.m)+' degrees, finish '+nkFmt(f)+' degrees">';
+  if(rr)g+=wedge(-rr.catch[2],rr.finish[2],rad+6,rad+12,"ref");
+  g+=wedge(c,c+s,40,rad,"slip")+wedge(c+s,f-w,40,rad,"eff")+wedge(f-w,f,40,rad,"wash");
+  const lp=(ang,r0,r1,cls)=>{const a=pt(ang,r0),b=pt(ang,r1);return '<line class="'+cls+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'"/>'};
+  g+=lp(0,20,rad+16,"pin")+lp(pa,40,rad,"peak");
+  const lab=(ang,r,t,anc)=>{const p=pt(ang,r);return '<text x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'" text-anchor="'+anc+'">'+t+"</text>"};
+  g+=lab(c,rad+22,"Catch "+nkFmt(A.c.m,0)+"°","start")+lab(f,rad+22,"Finish "+nkFmt(f,0)+"°","end")+lab(0,rad+30,"pin","middle")+lab(pa,64,"peak "+nkFmt(pa,0)+"°","middle");
+  g+='<circle cx="'+cx+'" cy="'+cy+'" r="5" class="pinc"/></svg>';
+  return g+'<div class="nkkey"><span><i class="k-slip"></i>slip '+nkFmt(s)+'°</span><span><i class="k-eff"></i>effective '+nkFmt(A.eff.m)+'°</span><span><i class="k-wash"></i>wash '+nkFmt(w)+'°</span>'+(rr?'<span><i class="k-ref"></i>NK National, '+esc(ref.toLowerCase())+'</span>':"")+"</div>"}
+function nkCurveSVG(el,R,showAn){const W=el.clientWidth,H=el.clientHeight;if(!W)return;const X=R.X,L=44,Rm=12,T=12,B=30;
+  const ids=R.W.length>600?R.W.filter((_,k)=>k%Math.ceil(R.W.length/600)===0):R.W;
+  const lo=Math.min(...R.W.map(i=>X.c[i])),hi=Math.max(...R.W.map(i=>X.f[i])),fmax=Math.max(...R.W.map(i=>X.fm[i]))*1.08;
+  const x=a=>L+(a-lo)/(hi-lo)*(W-L-Rm),y=v=>T+(1-v/fmax)*(H-T-B),thr=/sweep/.test(F.ref)?200:100;
+  const shape=i=>[[X.c[i],0],[X.c[i]+X.s[i],thr],[X.pa[i],X.fm[i]],[X.f[i]-X.w[i],thr],[X.f[i],0]];
+  const path=pts=>"M"+pts.map(p=>x(p[0]).toFixed(1)+","+y(p[1]).toFixed(1)).join(" L");
+  let g="";for(let v=0;v<=fmax;v+=200)g+='<line class="grid" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+"</text>";
+  for(let a=Math.ceil(lo/10)*10;a<=hi;a+=W<520?20:10)g+='<text x="'+x(a)+'" y="'+(H-10)+'" text-anchor="middle">'+a+"°</text>";
+  g+='<line class="pin" x1="'+x(0)+'" x2="'+x(0)+'" y1="'+T+'" y2="'+(H-B)+'"/><line class="thr" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y(thr)+'" y2="'+y(thr)+'"/>';
+  g+='<g class="cloud">'+ids.map(i=>'<path d="'+path(shape(i))+'"/>').join("")+"</g>";
+  if(showAn)g+='<g class="anom">'+R.an.slice(0,40).map(a=>'<path d="'+path(shape(a.i))+'"><title>Stroke '+(a.i+1)+": "+esc(a.why.map(w=>w[1]).join(", "))+"</title></path>").join("")+"</g>";
+  const md=k=>nkMed(R.W.map(i=>X[k][i]));const mc=md("c"),ms=md("s"),mf=md("f"),mw=md("w"),mp=md("pa"),mfm=md("fm");
+  g+='<path class="med" d="'+path([[mc,0],[mc+ms,thr],[mp,mfm],[mf-mw,thr],[mf,0]])+'"/>';
+  g+='<text x="'+(W-Rm)+'" y="'+(y(thr)-5)+'" text-anchor="end">'+thr+" N</text>";
+  el.innerHTML=g}
+function nkTrendSVG(el,R,key){const W=el.clientWidth,H=el.clientHeight;if(!W)return;const X=R.X,L=40,Rm=10,T=10,B=22;
+  const series={len:[["Length",R.len,"var(--blue2)"],["Effective length",R.eff,"var(--gold)"]],sw:[["Slip",X.s,"var(--blue2)"],["Wash",X.w,"var(--gold)"]],force:[["Average force (N)",X.fa,"var(--gold)"]],rate:[["Rate",X.r,"var(--blue2)"]]}[key];
+  const ids=R.W,n=ids.length,win=Math.max(5,Math.round(n/60));
+  const roll=arr=>ids.map((_,k)=>{const a=Math.max(0,k-win),b=Math.min(n,k+win+1);let s=0,c=0;for(let j=a;j<b;j++){const v=arr[ids[j]];if(v!=null){s+=v;c++}}return c?s/c:null});
+  const lines=series.map(([lab,arr,col])=>({lab,col,v:roll(arr)}));const all=lines.flatMap(l=>l.v).filter(v=>v!=null);
+  let lo=Math.min(...all),hi=Math.max(...all);const pad2=(hi-lo)*0.15||1;lo-=pad2;hi+=pad2;
+  const x=k=>L+k/(n-1)*(W-L-Rm),y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  let g="";const step=(hi-lo)/3;for(let k=0;k<=3;k++){const v=lo+step*k;g+='<line class="grid" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-5)+'" y="'+(y(v)+4)+'" text-anchor="end">'+Math.round(v)+"</text>"}
+  for(const a of R.an){const k=ids.indexOf(a.i);if(k>=0)g+='<line class="antick" x1="'+x(k)+'" x2="'+x(k)+'" y1="'+(H-B)+'" y2="'+(H-B+6)+'"/>'}
+  const t0=X.t[ids[0]]||0,t1=X.t[ids[n-1]]||0;for(let q=0;q<=4;q++){if(W<520&&q%2)continue;const tt=t0+(t1-t0)*q/4;g+='<text x="'+x((n-1)*q/4)+'" y="'+(H-2)+'" text-anchor="'+(q===0?"start":q===4?"end":"middle")+'">'+fmtT(tt).replace(/\.\d$/,"")+"</text>"}
+  for(const l of lines)g+='<polyline fill="none" stroke="'+l.col+'" stroke-width="2.5" points="'+l.v.map((v,k)=>v==null?"":x(k).toFixed(1)+","+y(v).toFixed(1)).join(" ")+'"/>';
+  el.innerHTML=g;const kk=el.parentNode.querySelector(".nkkey");if(kk)kk.innerHTML=lines.map(l=>'<span><i style="background:'+l.col+'"></i>'+esc(l.lab)+"</span>").join("")+'<span><i class="k-an"></i>odd stroke</span>'}
+const nkRO=new ResizeObserver(()=>nkDraw());
+function nkDraw(){const R=F.res;if(!R)return;const c=$("nkCurve");if(c)nkCurveSVG(c,R,$("nkShowAn")?$("nkShowAn").checked:true);for(const k of ["len","sw","force","rate"]){const el=$("nkT-"+k);if(el)nkTrendSVG(el,R,k)}}
+/* --- the page --- */
+function nkAthletes(){const ppl=Object.values(S.members).filter(m=>m.role==="rower"||m.role==="planner"||m.id===S.me.id).sort((a,b)=>a.name.localeCompare(b.name));return ppl}
+const nkWho=()=>isCoach()&&F.who&&S.members[F.who]?F.who:(NKALL?S.me.id:(F.who||""));
+async function nkLoadList(uid){if(!uid)return;const j=await busy(()=>api("nkList",{uid}));if(j){F.list[uid]=j.sessions||[];render(true)}}
+async function nkOpen(uid,id){F.busy=true;render(true);const j=await busy(()=>api("nkGet",{uid,id}));F.busy=false;if(j){F.sess=j.session;F.cur=id;F.ref=j.session.ref||F.ref;F.res=analyseNK(j.session)}render(true);scrollTo(0,0)}
+ROUTES.force=function(){const who=nkWho();
+  if(who&&!F.list[who]){F.list[who]=[];nkLoadList(who)}
+  const pick=isCoach()?'<div class="filters"><div style="max-width:340px"><label for="nkWho">Athlete</label><select id="nkWho">'+(NKALL?"":'<option value="">Choose…</option>')+nkAthletes().map(m=>'<option value="'+esc(m.id)+'"'+(m.id===who?" selected":"")+">"+esc(m.id===S.me.id?"Me ("+m.name+")":m.name)+(m.squad?" · "+esc(m.squad):"")+"</option>").join("")+"</select></div></div>":"";
+  if(!who)return '<h2>Force data</h2><p class="names" style="margin-top:-6px">NK SpeedCoach + EmPower Oarlock sessions, analysed stroke by stroke.</p>'+pick+'<div class="empty">Choose an athlete to see or upload their sessions.</div>';
+  const list=F.list[who]||[];const R=F.res&&F.sess&&F.sess.uid===who?F.res:null;
+  const up=nkCanUpload()?'<details class="panel" id="nkUp"'+(list.length?"":" open")+'><summary><h3 style="display:inline">Upload an NK session</h3></summary><p class="names">In LiNK Logbook, open the session, tap the cog, choose <b>CSV</b> and save the file. Then pick it here.</p><div class="form"><div class="full"><label for="nkFile">NK CSV file</label><input id="nkFile" type="file" accept=".csv,text/csv"></div><div><label for="nkRef">Compare with NK typical values for</label><select id="nkRef">'+Object.keys(NKREF).map(k=>"<option"+(k===F.ref?" selected":"")+">"+k+"</option>").join("")+'</select></div><div style="align-self:end"><button class="pri" type="button" id="nkGo">Analyse and save</button></div><p class="names full" id="nkMsg" style="margin:0"></p></div></details>':"";
+  const lst=list.length?'<section class="panel"><h3>Sessions</h3><div class="list">'+list.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(s=>'<div class="it'+(s.id===F.cur?" on":"")+'"><b>'+esc(niceY(s.date))+"</b><span>"+(s.dist?num(s.dist)+" m":"")+(s.time?" · "+fmtT(s.time).replace(/\.\d$/,""):"")+(s.rate?" · r"+nkFmt(s.rate):"")+" · "+num(s.n)+' strokes</span><span class="names">'+esc([s.boat,s.side,s.seat?"seat "+s.seat:""].filter(Boolean).join(" · "))+'</span><span style="margin-left:auto;display:flex;gap:12px"><button class="rm" data-nkopen="'+esc(s.id)+'">'+(s.id===F.cur?"Showing":"Open")+'</button><button class="rm" data-nkdel="'+esc(s.id)+'">Delete</button></span></div>').join("")+"</div></section>":(nkCanUpload()?"":'<div class="empty">No sessions uploaded yet.</div>');
+  return '<h2>Force data</h2><p class="names" style="margin-top:-6px">NK SpeedCoach + EmPower Oarlock sessions, analysed stroke by stroke.</p>'+pick+'<div style="display:grid;gap:18px">'+up+lst+(F.busy?'<div class="empty">Loading the session…</div>':R?nkReport(R):"")+"</div>"};
+function nkReport(R){const s=F.sess,A=R.A,ref=F.ref,fd=nkFindings(R,ref),who=s.uid;
+  const gauge=(k,lab,val,unit)=>{const L=nkLevel(ref,k,val);if(!L)return "";const r=L.r,min=Math.min(...r)-(Math.max(...r)-Math.min(...r))*0.35,max=Math.max(...r)+(Math.max(...r)-Math.min(...r))*0.35,p=v=>Math.max(0,Math.min(100,(v-min)/(max-min)*100));
+    return '<div class="gz"><div class="gzh"><b>'+lab+'</b><span>'+nkFmt(val,k==="force"?0:1)+unit+' · <em>'+esc(L.lab)+'</em></span></div><div class="gzb">'+r.map((v,i)=>'<i class="tick" style="left:'+p(v)+'%" title="'+NKLEV[i]+" "+v+unit+'"></i>').join("")+'<span class="mark" style="left:'+p(val)+'%"></span></div><div class="gzl"><span>'+(L.up?"Novice":"International")+'</span><span>'+(L.up?"International":"Novice")+"</span></div></div>"};
+  const third=(k,lab,d,unit)=>"<tr><td>"+lab+"</td>"+R.thirds.map(t=>'<td class="n">'+nkFmt(t[k],d)+unit+"</td>").join("")+'<td class="n">'+(R.thirds[0][k]!=null?((R.thirds[2][k]-R.thirds[0][k]>=0?"+":"−")+nkFmt(Math.abs(R.thirds[2][k]-R.thirds[0][k]),d)+unit):"")+"</td></tr>";
+  const cats={};for(const a of R.an)for(const w of a.why)(cats[w[0]]=cats[w[0]]||[]).push(a.i);
+  const CATN={slip:"Missed catches (big slip)",catch:"Short catches",wash:"Washing out at the finish",finish:"Short finishes",light:"Light strokes",surge:"Big strokes (surges or pushes)",late:"Late peak force"};
+  const where=ids=>{const t=[0,0,0];const W=R.W.length;for(const i of ids){const k=R.W.indexOf(i);t[Math.min(2,Math.floor(k/W*3))]++}return t};
+  return '<section class="panel nkhead"><div><h3 style="margin:0">'+esc(niceY(s.date))+(s.boat?" · "+esc(s.boat):"")+(s.seat?" · seat "+esc(s.seat):"")+(s.side?" · "+esc(s.side):"")+'</h3><p class="names" style="margin:4px 0 0">'+(s.total&&s.total.dist?num(s.total.dist)+" m · ":"")+(s.total&&s.total.time?fmtT(s.total.time)+" · ":"")+(s.total&&s.total.split?fmtT(s.total.split)+"/500m · ":"")+(s.total&&s.total.rate?"r"+s.total.rate+" · ":"")+num(R.X.c.length)+" strokes recorded, "+num(R.W.length)+" analysed"+(R.light.length?" ("+R.light.length+" light/paddling strokes left out)":"")+'</p></div><div><label for="nkRef2">Compare with</label><select id="nkRef2">'+Object.keys(NKREF).map(k=>"<option"+(k===ref?" selected":"")+">"+k+"</option>").join("")+"</select></div></section>"+
+  '<div class="grid2"><section class="panel"><h3>The stroke, from above</h3><p class="names" style="margin-top:-4px">Average oar arc around the pin: where the blade is working (effective), and where it isn\'t yet (slip) or no longer is (wash).</p>'+nkArc(R,ref)+'</section><section class="panel"><h3>Against NK typical values</h3><p class="names" style="margin-top:-4px">'+esc(ref)+'. Ticks are NK\'s Novice, Intermediate, National and International figures; NK note these are observed values, not targets.</p>'+gauge("catch","Catch",A.c.m,"°")+gauge("slip","Slip",A.s.m,"°")+gauge("finish","Finish",A.f.m,"°")+gauge("wash","Wash",A.w.m,"°")+gauge("eff","Effective length",A.eff.m,"°")+gauge("force","Average force",A.fa.m," N")+"</section></div>"+
+  '<section class="panel"><h3>What the numbers say</h3>'+(fd.strengths.length?'<p class="names" style="margin-top:-4px">Strengths: '+esc(fd.strengths.join(", "))+".</p>":"")+(fd.items.length?'<div class="nkfind">'+fd.items.map((f,k)=>'<div class="nkf"><span class="tag" style="margin:0">'+esc(f.cat)+"</span><h4>"+esc(f.title)+"</h4><p>"+esc(f.text)+'</p><button type="button" data-nkcard="'+k+'">Add to Working on</button></div>').join("")+"</div>":'<p>No clear weaknesses against NK\'s typical values in this session.</p>')+"</section>"+
+  '<section class="panel"><h3>Every stroke</h3><p class="names" style="margin-top:-4px">Simplified force curve for each of the '+num(R.W.length)+' analysed strokes (the oarlock doesn\'t record the full curve): force rises from the catch, reaches '+(/sweep/.test(ref)?200:100)+' N after the slip, peaks, then falls back through the wash. Grey: all strokes. Gold line: typical stroke. <span class="anc">Red</span>: odd strokes.</p><label class="nkchk" style="margin:4px 0 8px"><input type="checkbox" id="nkShowAn" checked> Show odd strokes</label><div class="fig nkcurve"><svg id="nkCurve" role="img" aria-label="Force against oar angle for every stroke"></svg></div></section>'+
+  '<section class="panel"><h3>Through the piece</h3><p class="names" style="margin-top:-4px">Rolling averages across the session; red ticks along the bottom mark odd strokes.</p><div class="grid3 nktr">'+[["len","Length (°)"],["sw","Slip and wash (°)"],["force","Average force (N)"],["rate","Stroke rate"]].map(([k,l])=>'<div><h4>'+l+'</h4><div class="fig nksm"><svg id="nkT-'+k+'"></svg></div><div class="nkkey"></div></div>').join("")+'</div><div class="scroll" style="margin-top:12px"><table><thead><tr><th></th><th class="n">First third</th><th class="n">Middle</th><th class="n">Last third</th><th class="n">Change</th></tr></thead><tbody>'+third("r","Rate",1,"")+third("c","Catch",1,"°")+third("s","Slip",1,"°")+third("f","Finish",1,"°")+third("w","Wash",1,"°")+third("eff","Effective length",1,"°")+third("fa","Average force",0," N")+third("p","Power",0," W")+third("dps","Distance per stroke",1," m")+"<tr><td>Odd strokes</td>"+R.thirds.map(t=>'<td class="n">'+t.an+"</td>").join("")+"<td></td></tr></tbody></table></div></section>"+
+  (R.bands.length>1?'<section class="panel"><h3>At different rates</h3><p class="names" style="margin-top:-4px">Does the stroke change as the rate goes up? Look for the finish shortening or wash growing at the top rates.</p><div class="scroll"><table><thead><tr><th>Rate</th><th class="n">Strokes</th><th class="n">Catch</th><th class="n">Slip</th><th class="n">Finish</th><th class="n">Wash</th><th class="n">Effective</th><th class="n">Force</th><th class="n">Power</th><th class="n">Dist/stroke</th></tr></thead><tbody>'+R.bands.map(b=>"<tr><td>r"+b.lo+(b.hi!==b.lo?"–"+b.hi:"")+'</td><td class="n">'+b.n+'</td><td class="n">'+nkFmt(b.c)+'°</td><td class="n">'+nkFmt(b.s)+'°</td><td class="n">'+nkFmt(b.f)+'°</td><td class="n">'+nkFmt(b.w)+'°</td><td class="n">'+nkFmt(b.eff)+'°</td><td class="n">'+nkFmt(b.fa,0)+' N</td><td class="n">'+nkFmt(b.p,0)+' W</td><td class="n">'+nkFmt(b.dps)+" m</td></tr>").join("")+"</tbody></table></div></section>":"")+
+  '<section class="panel"><h3>Odd strokes</h3><p class="names" style="margin-top:-4px">Strokes that stand out from this athlete\'s own normal in this session, and where in the piece they happened.</p>'+(Object.keys(cats).length?'<div class="scroll"><table><thead><tr><th>What</th><th class="n">Strokes</th><th class="n">First third</th><th class="n">Middle</th><th class="n">Last third</th><th>Which</th></tr></thead><tbody>'+Object.entries(cats).sort((a,b)=>b[1].length-a[1].length).map(([k,ids])=>{const t=where(ids);return "<tr><td>"+CATN[k]+'</td><td class="n">'+ids.length+'</td><td class="n">'+t[0]+'</td><td class="n">'+t[1]+'</td><td class="n">'+t[2]+'</td><td class="names">'+ids.slice(0,12).map(i=>"#"+(i+1)+" ("+fmtT(R.X.t[i]).replace(/\.\d$/,"")+")").join(", ")+(ids.length>12?"…":"")+"</td></tr>"}).join("")+"</tbody></table></div>":"<p>No odd strokes: a very consistent session.</p>")+
+  (R.glitch.length?'<p class="names">'+R.glitch.length+' recording glitches were left out of everything above: strokes where the oarlock logged almost no arc, usually followed by a "double" stroke where two strokes were merged. That\'s the sensor, not the rower.</p>':"")+"</section>"}
+/* --- events --- */
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="nkWho"){F.who=t.value;F.cur=null;F.sess=null;F.res=null;render(true)}
+  if(t.id==="nkRef2"){F.ref=t.value;render(true)}if(t.id==="nkShowAn")nkDraw();if(t.id==="nkRef")F.ref=t.value});
+document.addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b)return;
+  if(b.id==="nkGo"){const f=$("nkFile").files[0],msg=$("nkMsg");if(!f){msg.textContent="Choose the CSV file first.";return}
+    try{msg.textContent="Reading the file…";const sess=parseNK(await f.text());sess.ref=$("nkRef").value;F.ref=sess.ref;const R=analyseNK(sess);
+      if(R.W.length<20)throw new Error("Only "+R.W.length+" usable strokes in this file, not enough to analyse.");
+      msg.textContent="Saving "+num(sess.strokes.c.length)+" strokes…";b.disabled=true;
+      const uid=nkWho();const j=await api("nkSave",{uid,session:sess});sess.uid=j.uid;sess.id=j.id;F.list[j.uid]=j.sessions;F.sess=sess;F.res=R;F.cur=j.id;msg.textContent="";render(true);toast("Session analysed and saved")}
+    catch(e){if(e.message!=="auth")msg.textContent=e.message}finally{b.disabled=false}return}
+  if(b.dataset.nkopen){nkOpen(nkWho(),b.dataset.nkopen);return}
+  if(b.dataset.nkdel){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to delete";return}const uid=nkWho(),id=b.dataset.nkdel;const j=await busy(()=>api("nkDelete",{uid,id}));if(j){F.list[uid]=j.sessions;if(F.cur===id){F.cur=null;F.sess=null;F.res=null}render(true);toast("Session deleted")}return}
+  if(b.dataset.nkcard!=null){const fd=nkFindings(F.res,F.ref).items[+b.dataset.nkcard];if(!fd)return;const uid=F.sess.uid;
+    const cat=["Technique","Power","Strength","Fitness","Mobility"].includes(fd.cat)?fd.cat:"Other";
+    const j=await busy(()=>api("saveFocus",{uid,item:{cat,title:fd.title,why:("From force data, "+niceY(F.sess.date)+": "+fd.text).slice(0,300)}}));
+    if(j){S.focus[j.uid]=j.doc;b.disabled=true;b.textContent="Added to Working on";toast("Added to "+(uid===S.me.id?"your":nameOf(uid)+"'s")+" Working on cards")}return}});
+
 /* ---------- render ---------- */
-const FORMS=["log","me","pbs","admin","programme"];
-function route(){const r=(location.hash||"#home").slice(1);if(["attendance","results","focus"].includes(r))return "home";if(r==="crews")return isCoach()?r:"home";if(r==="admin")return isAdmin()?r:"home";return ROUTES[r]?r:"home"}
+const FORMS=["log","me","pbs","admin","programme","force"];
+function route(){const r=(location.hash||"#home").slice(1);if(["attendance","results"].includes(r))return "home";if(r==="crews")return isCoach()?r:"home";if(r==="admin")return isAdmin()?r:"home";return ROUTES[r]?r:"home"}
 let shown="";
 function render(force){
   if(!S.me||!S.loaded)return;
   const r=route();header(r);const v=$("view");
   if(!force&&shown===r&&FORMS.includes(r)){if(r==="log"&&$("mylog"))$("mylog").innerHTML=myLogHTML();return}
   v.innerHTML=ROUTES[r]();shown=r;
-  if(r==="log"&&$("mylog")){$("mylog").innerHTML=myLogHTML();if(S.prefill&&$("fn")){$("fn").value=S.prefill;S.prefill=null}if($("fwa")&&S.waOn){$("fwa").checked=true;$("fwaw").hidden=false}ergCalc()}
+  if(r==="force"){nkRO.disconnect();if($("nkCurve"))nkRO.observe($("nkCurve"));nkDraw()}
+  if(r==="log"&&$("mylog")){$("mylog").innerHTML=myLogHTML();if(S.prefill&&$("fn")){$("fn").value=S.prefill;S.prefill=null}if($("fwa")&&S.waOn){$("fwa").checked=true;$("fwaw").hidden=false}syncDTS();ergCalc()}
   if(r==="stats"){ro.disconnect();ro.observe($("trend"));drawTrend()}
 }
 addEventListener("hashchange",()=>{if(!S.me){if(!joinCode())boot();return}render(true)});
 
 /* ---------- interactions ---------- */
+async function shrink(f){const img=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));const ab=await blob.arrayBuffer();let bin="";const u=new Uint8Array(ab);for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(bin)}
+async function readPm5(f){const st=$("pm5s"),lab=document.querySelector(".pm5b");st.textContent="Reading the monitor…";lab.classList.add("busy");
+  try{const image=await shrink(f);const r=await api("readErg",{image,type:"image/jpeg"});const txt=r.text||"",a=txt.indexOf("{"),b=txt.lastIndexOf("}");const j=a>=0?JSON.parse(txt.slice(a,b+1)):{};
+    if(!j.ok){st.textContent="Couldn't read that photo"+(j.note?": "+j.note:"")+". Try again with the whole screen in shot, or type the numbers in.";return}
+    const m=Math.round(+j.metres||0),t=parseT(j.time);if(!m||!t){st.textContent="Couldn't read the distance and time clearly. Please type them in.";return}
+    const ivs=Array.isArray(j.intervals)?j.intervals.filter(x=>x&&x.time):[];
+    let piece="Other";if(j.kind==="intervals"||ivs.length>1)piece="Intervals";else if(Math.abs(t-3600)<1)piece="1 hour";else if(Math.abs(t-1800)<1&&(+j.rate||0)<=20)piece="30r20";else{const d=PIECES.find(x=>x[1]&&x[1]===m);if(d&&j.kind!=="time")piece=d[0];else if(t>=900)piece="Steady state"}
+    $("fp").value=piece;for(const id of ["fm","ft","fs"]){delete $(id).dataset.auto;$(id).readOnly=false;$(id).classList.remove("auto")}$("fm").value=m;$("ft").value=fmtT(t).replace(/\.0$/,"");$("fs").value="";syncDTS();if(j.rate)$("fr").value=Math.round(+j.rate);if(j.hr)$("fh").value=Math.round(+j.hr);
+    if(ivs.length>1){const line="PM5: "+ivs.map((x,i)=>(i+1)+") "+(x.metres?num(x.metres)+"m ":"")+x.time+(x.split?" ("+x.split+")":"")+(x.rate?" r"+x.rate:"")).join(", ");const n=$("fn");n.value=(n.value?n.value+"\n":"")+line.slice(0,300-(n.value?n.value.length+1:0))}
+    ergCalc();st.textContent="Filled in from the photo"+(j.note?" ("+j.note+")":"")+". Check the numbers, then save."}
+  catch(e){if(e.message!=="auth")st.textContent=e.message||"Couldn't read that photo. Please type the numbers in."}
+  finally{lab.classList.remove("busy")}}
+function syncDTS(){const F={m:$("fm"),t:$("ft"),s:$("fs")};if(!F.m)return;
+  const val={m:()=>+F.m.value||0,t:()=>parseT(F.t.value),s:()=>parseT(F.s.value)};
+  const typed=["m","t","s"].filter(k=>F[k].dataset.auto!=="1"&&String(F[k].value).trim()!==""&&val[k]()>0);
+  for(const k in F)if(F[k].dataset.auto==="1"&&(typed.length<2||typed.includes(k))){F[k].value="";delete F[k].dataset.auto;F[k].readOnly=false;F[k].classList.remove("auto")}
+  if(typed.length<2)return;const free=["m","t","s"].find(k=>!typed.includes(k));if(!free)return;
+  const m=val.m(),t=val.t(),sp=val.s();let out="";
+  if(free==="s")out=fmtT(t/(m/500));else if(free==="t")out=fmtT(sp*m/500).replace(/\.0$/,"");else out=String(Math.round(t/sp*500));
+  F[free].value=out;F[free].dataset.auto="1";F[free].readOnly=true;F[free].classList.add("auto")}
 function ergCalc(){if(!$("fm"))return null;const m=+($("fm").value||0),t=parseT($("ft").value),sp=parseT($("fs").value);let e={m,t,k:"erg",p:$("fp").value,d:$("fd").value||today(),at:Date.now()};
   if(m&&!t&&sp)e.t=sp*m/500;if(!m&&t&&sp)e.m=Math.round(t/sp*500);
   const c=$("calc");
@@ -557,12 +805,15 @@ function ergCalc(){if(!$("fm"))return null;const m=+($("fm").value||0),t=parseT(
     if(cc.vsPB!=null)x+=" · "+(cc.pb?"<b>New PB, "+pct(cc.vsPB)+"</b>":(cc.vsPB*100).toFixed(1)+"% of "+yr+" PB");
     if(cc.vsLast!=null)x+=" · "+pct(cc.vsLast)+" vs last time";
     const w=$("fwa")&&$("fwa").checked?parseFloat($("fw").value):0;if(w>=30&&w<=200){const we={...e,wt:w};x+=" · weight-adjusted <b>"+waText(we)+"</b>"}
-    c.innerHTML="<b>"+num(e.m)+" m in "+fmtT(e.t)+"</b> · "+fmtT(split(e))+" /500m · "+Math.round(watts(e))+" W"+x}
+    const af=[["fm","Distance"],["ft","Time"],["fs","Split"]].find(([id])=>$(id).dataset.auto==="1");
+    c.innerHTML="<b>"+num(e.m)+" m in "+fmtT(e.t)+"</b> · "+fmtT(split(e))+" /500m · "+Math.round(watts(e))+" W"+x+(af?'<br><span class="names">'+af[1]+" is calculated from the other two. Clear one of them to change it.</span>":"")}
   else{const k=PB.find(p=>p[1]===e.p),cur=k&&pbs(ti)[k[0]];c.innerHTML=cur?(tgt===S.me.id?"Your ":esc(nameOf(tgt))+"'s ")+esc(k[1])+" PB: <b>"+pbText(cur,k[0])+"</b> ("+fmtT(split(cur))+" /500m, rate "+esc(cur.r||"–")+", "+esc(niceY(cur.d))+")":"Enter any two of distance, time and split. The third is worked out for you."}
   return e}
-document.addEventListener("input",ev=>{const id=ev.target.id,el=ev.target;if(el.dataset.bu){const v=S.bulk.v[el.dataset.bu]=S.bulk.v[el.dataset.bu]||{};v[el.dataset.bf]=el.value;const c=document.querySelector('[data-split="'+el.dataset.bu+'"]');if(c)c.textContent=bulkSplit(el.dataset.bu);return}if(id==="bn")S.bulk.n=el.value;if(id==="fw")ergCalc();if(el.dataset.pr){const r=S.plEdit&&S.plEdit.rows[+el.dataset.pr];if(r)r[el.dataset.pf]=el.value;return}if(id==="rgn"&&S.reg)S.reg.note=ev.target.value;if(["fm","ft","fs","fd"].includes(id))ergCalc();if(id==="fr"&&$("fp").value==="30r20"&&+ev.target.value>20)toast("30r20 is capped at rate 20")});
+document.addEventListener("focusin",ev=>{const el=ev.target;if(el.dataset&&el.dataset.auto==="1")toast("Calculated from the other two boxes. Clear one of them to type here.")});
+document.addEventListener("input",ev=>{const id=ev.target.id,el=ev.target;if(el.dataset.bu){const v=S.bulk.v[el.dataset.bu]=S.bulk.v[el.dataset.bu]||{};v[el.dataset.bf]=el.value;const c=document.querySelector('[data-split="'+el.dataset.bu+'"]');if(c)c.textContent=bulkSplit(el.dataset.bu);return}if(id==="bn")S.bulk.n=el.value;if(id==="fw")ergCalc();if(el.dataset.pr){const r=S.plEdit&&S.plEdit.rows[+el.dataset.pr];if(r)r[el.dataset.pf]=el.value;return}if(id==="rgn"&&S.reg)S.reg.note=ev.target.value;if(["fm","ft","fs"].includes(id))syncDTS();if(["fm","ft","fs","fd"].includes(id))ergCalc();if(id==="fr"&&$("fp").value==="30r20"&&+ev.target.value>20)toast("30r20 is capped at rate 20")});
 document.addEventListener("change",async ev=>{const t=ev.target;
-  if(t.id==="fp"){const p=PIECES.find(x=>x[0]===t.value);if(p&&p[1]){$("fm").value=p[1];if([1800,3600].includes(parseT($("ft").value)))$("ft").value=""}if(p&&p[2]){$("ft").value=fmtT(p[2]).replace(/\.0$/,"");$("fm").value=""}if(t.value==="30r20"&&!$("fr").value)$("fr").value=20;ergCalc()}
+  if(t.id==="fp"){const p=PIECES.find(x=>x[0]===t.value);for(const id of ["fm","ft","fs"])if($(id).dataset.auto==="1"){$(id).value="";delete $(id).dataset.auto;$(id).readOnly=false;$(id).classList.remove("auto")}
+    if(p&&(p[1]||p[2]))$("fs").value="";if(p&&p[1]){$("fm").value=p[1];if([1800,3600].includes(parseT($("ft").value)))$("ft").value=""}if(p&&p[2]){$("ft").value=fmtT(p[2]).replace(/\.0$/,"");$("fm").value=""}if(t.value==="30r20"&&!$("fr").value)$("fr").value=20;syncDTS();ergCalc()}
   if(t.id==="xp"){const tm=TIMED(t.value);$("xvl").textContent=tm?"Metres covered":"Time";$("xv").placeholder=tm?(t.value==="60"?"15200":"7900"):"7:05.3";$("xv").inputMode=tm?"numeric":"text"}
   if(t.id==="lfsq"){S.lfSq=t.value;if(S.lfWho&&S.lfSq&&(S.members[S.lfWho]||{}).squad!==S.lfSq)S.lfWho="";render(true)}
   if(t.id==="lfwho"){S.lfWho=t.value;render(true)}
@@ -572,6 +823,7 @@ document.addEventListener("change",async ev=>{const t=ev.target;
   if(t.id==="sqf"){S.sq=t.value;render(true)}
   if(t.id==="slot"){S.slot=t.value;S.crew.clear();render(true)}
   if(t.dataset.crew!=null){t.checked?S.crew.add(t.dataset.crew):S.crew.delete(t.dataset.crew);$("crewbar").outerHTML=crewBar()}
+  if(t.id==="pm5"&&t.files[0]){readPm5(t.files[0]);t.value="";return}
   if(t.id==="fwa"){S.waOn=t.checked;$("fwaw").hidden=!t.checked;ergCalc()}
   if(t.id==="fwho"){S.fWho=t.value;S.fEdit=null;S.fOpen.clear();render(true)}
   if(t.id==="rgd"&&S.reg)S.reg.date=t.value;
@@ -596,7 +848,7 @@ document.addEventListener("click",async ev=>{const b=ev.target.closest("button")
   if(b.dataset.kind){S.kind=b.dataset.kind;render(true);return}
   if(b.dataset.lfm){S.lfMode=b.dataset.lfm;render(true);return}
   if(b.id==="bulkSave"){const B=S.bulk,p=PIECES.find(x=>x[0]===B.p)||PIECES[0],rows=[];
-    for(const m of pupils(B.sq)){const v=B.v[m.id]||{};if(!v.m&&!v.t)continue;const e=bulkRow(m.id);if(!e.m||!e.t){toast("Check "+m.name+"'s result");return}
+    for(const m of pupils(B.sq)){const v=B.v[m.id]||{};if(!v.m&&!v.t)continue;const e=bulkRow(m.id);if(!e.m||!e.t||e.t/(e.m/500)<50||e.t/(e.m/500)>600){toast("Check "+m.name+"'s result");return}
       const entry={d:B.d||today(),p:B.p,m:Math.round(e.m),t:Math.round(e.t*10)/10};if(e.r)entry.r=e.r;if(B.n.trim())entry.n=B.n.trim();rows.push({uid:m.id,entry})}
     if(!rows.length){toast("Enter at least one result");return}
     b.disabled=true;const j=await busy(()=>api("addEntries",{rows}));b.disabled=false;
@@ -645,10 +897,12 @@ document.addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.tar
   if(f.id==="pwF")return run(async()=>{const j=await busy(()=>api("changePassword",{old:$("po").value,password:$("pn").value}));if(j){setTok(j.token);f.reset();toast("Password changed")}});
   if(f.id==="addU")return run(async()=>{const j=await busy(()=>api("createUser",{username:$("au").value,name:$("an").value,password:$("ap").value,squad:$("as").value,role:$("ar").value}));if(j){S.members[j.user.id]=j.user;render(true);toast(j.user.name+" added: username "+j.user.username)}});
   if(f.id==="logF")return run(async()=>{const e={d:$("fd").value||today(),k:S.kind};
-    if(S.kind==="erg"){const c=ergCalc();if(!c.m||!c.t){toast("Add two of distance, time and split");return}const r=+$("fr").value,h=+$("fh").value;if(!r&&logTarget()===S.me.id){toast("Add your average stroke rate");$("fr").focus();return}Object.assign(e,{m:Math.round(c.m),t:Math.round(c.t*10)/10,p:$("fp").value});if(r)e.r=r;if(h)e.hr=h;
+    if(S.kind==="erg"){const c=ergCalc();if(!c.m||!c.t){toast("Add two of distance, time and split");return}
+      const sp=c.t/(c.m/500);if(sp<50||sp>600){toast("That works out at "+fmtT(sp)+"/500m, which isn't possible. Check the time is in minutes, e.g. 7:05.3 not 7.05");$("ft").focus();return}
+      if((sp<75||sp>240)&&S.oddOk!==fmtT(sp)){S.oddOk=fmtT(sp);toast("That's a "+fmtT(sp)+"/500m split, which is unusual. Check it, then tap Save again if it's right.");return}S.oddOk=null;const r=+$("fr").value,h=+$("fh").value;if(!r&&logTarget()===S.me.id){toast("Add your average stroke rate");$("fr").focus();return}Object.assign(e,{m:Math.round(c.m),t:Math.round(c.t*10)/10,p:$("fp").value});if(r)e.r=r;if(h)e.hr=h;
       if($("fwa").checked){const w=parseFloat($("fw").value);if(!(w>=30&&w<=200)){toast("Enter body weight in kg for a weight-adjusted score");$("fw").focus();return}e.wt=Math.round(w*10)/10;
         if(logTarget()===S.me.id&&S.me.wt!==e.wt)api("saveProfile",{wt:e.wt}).then(j=>{S.me=j.me;S.members[j.me.id]=j.me}).catch(()=>{})}}
-    else{const d=+$("fdur").value;if(!d){toast("Add a duration");return}e.dur=d;const km=$("fkm")&&+$("fkm").value;if(km)e.km=km;const rp=+$("frpe").value;if(rp)e.rpe=rp}
+    else{const d=parseDur($("fdur").value);if(!d){toast("Add a duration, e.g. 45:00 or 1:15:00");$("fdur").focus();return}if(d>1440){toast("That's more than a day: check the duration");return}e.dur=d;const km=$("fkm")&&+$("fkm").value;if(km)e.km=km;const rp=+$("frpe").value;if(rp)e.rpe=rp}
     const n=$("fn").value.trim();if(n)e.n=n;
     const j=await busy(()=>api("addEntry",{uid:logTarget(),entry:e}));if(!j)return;
     S.logs[j.uid]={items:j.items};const cc=j.entry.k==="erg"?compare(j.entry,j.items):{};
