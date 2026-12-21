@@ -20,6 +20,7 @@ const str = (v, max) => String(v ?? "").trim().slice(0, max);
 const num = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? n : undefined; };
 const optNum = (v) => (v === null || v === undefined || v === "" ? undefined : num(v, -1e6, 1e6));
 const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+const NK_UPLOAD_ALL = true;
 const newId = () => crypto.randomBytes(9).toString("base64url");
 
 const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 64).toString("hex");
@@ -57,6 +58,7 @@ function cleanEntry(e) {
     out.m = num(e.m, 1, 100000); out.t = num(e.t, 1, 36000);
     if (!out.m || !out.t) return null;
     out.m = Math.round(out.m); out.t = Math.round(out.t * 10) / 10;
+    const sp = out.t / (out.m / 500); if (sp < 50 || sp > 600) return null; // faster than 0:50/500m or slower than 10:00/500m isn't a real erg
     out.p = str(e.p, 30) || "Other";
     const r = num(e.r, 10, 60); if (r) out.r = Math.round(r);
     const hr = num(e.hr, 30, 240); if (hr) out.hr = Math.round(hr);
@@ -149,9 +151,10 @@ export default async (req) => {
 
   switch (a) {
     case "state": {
-      const [logs, avail, plans] = await Promise.all([readAll(st, "logs/"), readAll(st, "avail/"), readAll(st, "plans/")]);
-      for (const o of [logs, avail, plans]) for (const id of Object.keys(o)) if (!list[id]) delete o[id];
-      return json({ me: pub(me), members: Object.values(list).map(pub), logs, avail, plans });
+      const [logs, avail, plans, focus] = await Promise.all([readAll(st, "logs/"), readAll(st, "avail/"), readAll(st, "plans/"),
+        isCoach ? readAll(st, "focus/") : st.get(focusKey(me.id), { type: "json" }).then((d) => ({ [me.id]: d || { items: [] } }))]);
+      for (const o of [logs, avail, plans, focus]) for (const id of Object.keys(o)) if (!list[id]) delete o[id];
+      return json({ me: pub(me), members: Object.values(list).map(pub), logs, avail, plans, focus });
     }
     case "addEntry": {
       // Rowers log for themselves; coaches and admins can also log for any rower.
@@ -294,6 +297,22 @@ export default async (req) => {
         return json({ text: msg.content.filter((c) => c.type === "text").map((c) => c.text).join("") });
       } catch (e) { return fail("Claude couldn't read that plan: " + String(e.message || e).slice(0, 200), 502); }
     }
+    case "readErg": {
+      // Reads a photo of a Concept2 PM5 results screen with Claude (Netlify AI Gateway, billed as Netlify credits).
+      if (!process.env.ANTHROPIC_BASE_URL && !process.env.ANTHROPIC_API_KEY) return fail("Netlify's AI Gateway isn't switched on for this site yet");
+      const data = String(body.image || ""), type = /^image\/(png|jpeg|webp)$/.test(body.type) ? body.type : "image/jpeg";
+      if (!data || data.length > 4_000_000) return fail("That photo is too big");
+      const prompt = 'This is a photo of a Concept2 PM5 rowing machine monitor, normally showing a workout results screen. Read it carefully.\n' +
+        'Reply with JSON only: {"ok":true,"kind":"distance"|"time"|"intervals"|"just row","metres":number,"time":"m:ss.t or h:mm:ss.t","split":"m:ss.t","rate":number|null,"hr":number|null,"watts":number|null,' +
+        '"intervals":[{"time":"m:ss.t","metres":number,"split":"m:ss.t","rate":number|null}],"note":"short note if anything was unclear"}\n' +
+        'Use the overall/total row (the top summary line) for metres, time, split and rate, not a single interval. "intervals" lists the rows below it when it is an interval or split view, otherwise []. ' +
+        'If the photo is not a PM5 results screen or the numbers cannot be read, reply {"ok":false,"note":"why"}. Never guess digits you cannot see.';
+      try {
+        const client = new Anthropic();
+        const msg = await client.messages.create({ model: "claude-haiku-5-5", max_tokens: 1500, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: type, data } }, { type: "text", text: prompt }] }] });
+        return json({ text: msg.content.filter((c) => c.type === "text").map((c) => c.text).join("") });
+      } catch (e) { return fail("Claude couldn't read that photo: " + String(e.message || e).slice(0, 200), 502); }
+    }
     case "saveProfile": {
       const name = str(body.name, 40);
       if (body.wt !== undefined) me.wt = body.wt === null || body.wt === "" ? null : num(body.wt, 30, 200) ?? me.wt;
@@ -342,11 +361,55 @@ export default async (req) => {
       if (body.password) { if (String(body.password).length < 6) return fail("Passwords need at least 6 characters"); setPw(u, String(body.password)); }
       await saveUsers(); return json({ user: pub(u) });
     }
+    case "nkList": case "nkGet": case "nkSave": case "nkDelete": {
+      // Force data (NK SpeedCoach + EmPower Oarlock). NK_UPLOAD_ALL: everyone may upload their own; otherwise coaches only.
+      const uid = body.uid && body.uid !== me.id ? body.uid : me.id;
+      if (!list[uid]) return fail("No such member", 404);
+      const own = uid === me.id;
+      if (!isCoach && !(NK_UPLOAD_ALL && own)) return fail("Only coaches can see force data", 403);
+      const ixKey = "nkidx/" + uid, sKey = (id) => "nk/" + uid + "/" + id;
+      const idx = (await st.get(ixKey, { type: "json" })) || [];
+      if (a === "nkList") return json({ uid, sessions: idx });
+      if (a === "nkGet") {
+        if (!idx.find((s) => s.id === body.id)) return fail("That session has been deleted", 404);
+        const s = await st.get(sKey(body.id), { type: "json" }); if (!s) return fail("That session has been deleted", 404);
+        return json({ uid, session: { ...s, uid, id: body.id } });
+      }
+      if (a === "nkDelete") {
+        const keep = idx.filter((s) => s.id !== body.id);
+        await st.delete(sKey(String(body.id || "").replace(/[^A-Za-z0-9_-]/g, "")));
+        await st.setJSON(ixKey, keep); return json({ uid, sessions: keep });
+      }
+      // nkSave
+      const s = body.session || {}, X = s.strokes || {};
+      const KEYS = ["d", "t", "r", "n", "dps", "sp", "hr", "p", "c", "s", "f", "w", "fa", "wk", "fm", "pa"];
+      const n = Array.isArray(X.c) ? X.c.length : 0;
+      if (n < 10 || n > 25000) return fail("That file doesn't have a usable number of strokes");
+      const strokes = {};
+      for (const k of KEYS) {
+        const a = Array.isArray(X[k]) ? X[k] : [];
+        if (a.length && a.length !== n) return fail("That file looks damaged");
+        strokes[k] = a.length ? a.map((v) => (typeof v === "number" && Number.isFinite(v) && Math.abs(v) < 1e6 ? Math.round(v * 100) / 100 : null)) : Array(n).fill(null);
+      }
+      const tx = (v, m) => String(v == null ? "" : v).slice(0, m);
+      const tn = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+      const tot = s.total || {};
+      const clean = { date: /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : new Date().toISOString().slice(0, 10), start: tx(s.start, 40), boat: tx(s.boat, 30), seat: tx(s.seat, 6), side: tx(s.side, 20),
+        sweep: !!s.sweep, oar: tx(s.oar, 10), inboard: tx(s.inboard, 10), ref: tx(s.ref, 30),
+        total: { dist: tn(tot.dist), time: tn(tot.time), split: tn(tot.split), rate: tn(tot.rate), strokes: tn(tot.strokes) }, strokes, by: me.id, at: Date.now() };
+      if (idx.length >= 200) return fail("That's a lot of sessions: delete some old ones first");
+      const id = newId();
+      await st.setJSON(sKey(id), clean);
+      idx.push({ id, date: clean.date, dist: clean.total.dist, time: clean.total.time, rate: clean.total.rate, n, boat: clean.boat, side: clean.side, seat: clean.seat, ref: clean.ref, by: me.id, at: clean.at });
+      await st.setJSON(ixKey, idx);
+      return json({ uid, id, sessions: idx });
+    }
     case "deleteUser": {
       if (!isAdmin) return fail("Admins only", 403);
       if (body.id === me.id) return fail("You can't remove yourself");
       if (!list[body.id]) return fail("No such member", 404);
       delete list[body.id]; await saveUsers();
+      { const { blobs } = await st.list({ prefix: "nk/" + body.id + "/" }); await Promise.all(blobs.map((b) => st.delete(b.key))); await st.delete("nkidx/" + body.id); }
       await Promise.all([st.delete(logKey(body.id)), st.delete(focusKey(body.id)), st.delete("avail/" + body.id), st.delete("plans/" + body.id)]);
       return json({ ok: true });
     }
